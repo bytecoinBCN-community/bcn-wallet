@@ -469,3 +469,15 @@ bk.sum_scan = El escaneo empieza el {0} (primer pago o fecha de creación), así
 bk.sum_scan_all = El archivo no tiene fecha: se escaneará toda la cadena de bloques y puede tardar mucho.
 bk.addr_mismatch = El monedero restaurado tiene otra dirección ({1}) que el archivo ({0}). Quizá la frase tenía contraseña. No envíes fondos a esta dirección y revisa la copia.
 bk.restored = Monedero restaurado desde el archivo. walletd escanea solo los bloques posteriores al primer pago, así que el saldo aparecerá pronto.
+# errores de conexión con el nodo (lower_level_error de walletd)
+st.node_problem = Problema con el nodo
+sync.err_incompatible = El nodo {0} no entrega bloques a los monederos: tiene desactivada la sincronización de monederos.
+sync.err_http = El nodo {0} rechazó la sincronización (acceso cerrado o devolvió un error).
+sync.err_conn = Sin conexión con el nodo {0}.
+sync.err_auth = El nodo {0} pide una contraseña para sincronizar.
+sync.err_other = El nodo {0} informó del error {1}.
+sync.switching = El monedero cambiará solo a otro nodo.
+sync.pick_auto = Elige «Automático» u otro nodo en Ajustes → Conexión.
+sync.safe = Tus fondos están a salvo: las claves están en este ordenador, el problema es solo la conexión con el nodo.
+nodes.nowallet = no atiende monederos
+nodes.answer = Respuesta del nodo: {0}

@@ -32,7 +32,9 @@ You choose on the start screen and can switch any time in Settings → Connectio
 
 Settings → Connection lists the public nodes with an open JSON-RPC: the community node `node.bytecoin.community` and the two official bcndev nodes `node01/node02.bytecoin.org:8091`. You can add your own (`host:port`, `http://…`, `https://…`). "Check nodes" shows for each one the response time, the height and whether it is on the same chain as the others (the hash of one block below the lowest top is compared; a node with another hash is marked "another chain — do not use").
 
-**Automatic** (the default) picks at random among healthy nodes that are not much slower than the fastest — so wallets spread over several nodes instead of all hitting one — and switches to another node when the current one stops answering for 90 seconds.
+**Automatic** (the default) picks at random among healthy nodes that are not much slower than the fastest — so wallets spread over several nodes instead of all hitting one — and switches to another node when the current one stops answering for 90 seconds, or within 15 seconds when it refuses wallet sync.
+
+"Check nodes" also sends walletd's own two sync requests (`sync_blocks`, `sync_mem_pool` on `/binary_rpc`). A node that answers plain JSON-RPC but refuses them is marked "does not serve wallets" and is never chosen automatically. On 2026-11-29 this was the case for both bcndev nodes (node01: "Authorization Required", node02: "Method not found"), so only the community node served wallets.
 
 ### A blockchain you already have
 

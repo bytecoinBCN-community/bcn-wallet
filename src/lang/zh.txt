@@ -469,3 +469,15 @@ bk.sum_scan = 扫描将从 {0} 开始（第一笔付款或创建日期），不�
 bk.sum_scan_all = 文件中没有日期：将扫描整条区块链，可能需要很长时间。
 bk.addr_mismatch = 恢复出的钱包地址（{1}）与文件中的（{0}）不同。助记词可能带有密码。不要向此地址转账，并检查备份。
 bk.restored = 已从文件恢复钱包。walletd 只扫描第一笔付款之后的区块，余额很快就会显示。
+# 节点连接错误（walletd 的 lower_level_error）
+st.node_problem = 节点有问题
+sync.err_incompatible = 节点 {0} 不向钱包提供区块：该节点关闭了钱包同步。
+sync.err_http = 节点 {0} 拒绝同步（关闭了访问或返回错误）。
+sync.err_conn = 无法连接节点 {0}。
+sync.err_auth = 节点 {0} 要求输入密码才能同步。
+sync.err_other = 节点 {0} 报告错误 {1}。
+sync.switching = 钱包会自动切换到另一个节点。
+sync.pick_auto = 请在“设置 → 连接”中选择“自动”或其他节点。
+sync.safe = 你的资金是安全的：密钥在这台电脑上，只是与节点的连接出了问题。
+nodes.nowallet = 不为钱包提供服务
+nodes.answer = 节点的回答：{0}

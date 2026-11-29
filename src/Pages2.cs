@@ -341,12 +341,13 @@ namespace BcnWallet
             string text = st == null ? (value == "auto" ? "" : L.T("nodes.unchecked"))
                 : st.Verdict == "ok" ? L.F("nodes.ok", st.Ms, Num(st.Height))
                 : st.Verdict == "behind" ? L.F("nodes.behind", Num(st.Height))
-                : st.Verdict == "fork" ? L.T("nodes.fork") : L.T("nodes.down");
+                : st.Verdict == "fork" ? L.T("nodes.fork")
+                : st.Verdict == "nowallet" ? L.T("nodes.nowallet") : L.T("nodes.down");
             var t = U.T(title, 14, "Text", true);
             var s2 = U.T(sub, 11, "Muted"); s2.TextTrimming = TextTrimming.CharacterEllipsis; s2.TextWrapping = TextWrapping.NoWrap;
             var stt = U.T(text, 12, st == null ? "Muted" : st.Verdict == "ok" ? "Good" : st.Verdict == "behind" ? "Warn" : "Bad");
             stt.VerticalAlignment = VerticalAlignment.Center; stt.Margin = new Thickness(10, 0, 0, 0);
-            if (st != null && st.Error.Length > 0 && st.Verdict == "down") stt.ToolTip = st.Error;
+            if (st != null && st.Error.Length > 0 && (st.Verdict == "down" || st.Verdict == "nowallet")) stt.ToolTip = L.F("nodes.answer", st.Error);
             var cols = U.Columns("auto", Wrap(U.Dot(dot, 9), 10), "1*", U.V(2, t, s2), "auto", stt);
             if (removable)
             {

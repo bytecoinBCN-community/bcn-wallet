@@ -469,3 +469,15 @@ bk.sum_scan = Scanning starts from {0} (first payment or creation date), so it w
 bk.sum_scan_all = The file has no date: the scan goes through the whole blockchain and may take long.
 bk.addr_mismatch = The restored wallet has a different address ({1}) than the file ({0}). The phrase may have had a passphrase. Do not send funds to this address, and check the backup.
 bk.restored = Wallet restored from the file. walletd scans only the blocks after the first payment, so the balance will show up soon.
+# node link errors (walletd lower_level_error)
+st.node_problem = Node problem
+sync.err_incompatible = Node {0} does not serve blocks to wallets: wallet sync is switched off there.
+sync.err_http = Node {0} refused to sync (access closed or an error returned).
+sync.err_conn = No connection to node {0}.
+sync.err_auth = Node {0} asks for a password to sync.
+sync.err_other = Node {0} reported error {1}.
+sync.switching = The wallet will switch to another node by itself.
+sync.pick_auto = Choose "Automatic" or another node in Settings → Connection.
+sync.safe = Your funds are safe: the keys are on this computer, only the link to the node has a problem.
+nodes.nowallet = does not serve wallets
+nodes.answer = Node's answer: {0}

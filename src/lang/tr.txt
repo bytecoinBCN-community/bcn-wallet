@@ -469,3 +469,15 @@ bk.sum_scan = Tarama {0} tarihinden başlar (ilk ödeme veya oluşturma tarihi),
 bk.sum_scan_all = Dosyada tarih yok: tarama tüm blok zincirini kapsar ve uzun sürebilir.
 bk.addr_mismatch = Geri yüklenen cüzdanın adresi ({1}) dosyadakinden ({0}) farklı. İfadenin bir parolası olabilir. Bu adrese para göndermeyin ve yedeği kontrol edin.
 bk.restored = Cüzdan dosyadan geri yüklendi. walletd yalnızca ilk ödemeden sonraki blokları tarar, bu yüzden bakiye kısa sürede görünür.
+# düğüm bağlantı hataları (walletd lower_level_error)
+st.node_problem = Düğüm sorunu
+sync.err_incompatible = {0} düğümü cüzdanlara blok vermiyor: orada cüzdan eşitlemesi kapalı.
+sync.err_http = {0} düğümü eşitlemeyi reddetti (erişim kapalı ya da hata döndü).
+sync.err_conn = {0} düğümüyle bağlantı yok.
+sync.err_auth = {0} düğümü eşitleme için parola istiyor.
+sync.err_other = {0} düğümü {1} hatasını bildirdi.
+sync.switching = Cüzdan kendiliğinden başka bir düğüme geçecek.
+sync.pick_auto = Ayarlar → Bağlantı'da «Otomatik»i ya da başka bir düğümü seçin.
+sync.safe = Paranız güvende: anahtarlar bu bilgisayarda, sorun yalnızca düğüm bağlantısında.
+nodes.nowallet = cüzdanlara hizmet vermiyor
+nodes.answer = Düğümün yanıtı: {0}

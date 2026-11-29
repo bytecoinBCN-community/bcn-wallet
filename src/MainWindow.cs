@@ -479,14 +479,37 @@ namespace BcnWallet
             CheckFailover(s);
         }
 
-        // Automatic node choice: when the node is unreachable for 90 s, switch to another healthy one.
+        // walletd's lower_level_error codes (WalletSync.cpp) in plain words. They are about the link to the node,
+        // never about the wallet or the funds, so the text says so.
+        string SyncErrorText(string code)
+        {
+            var node = NodeLabel();
+            int dot = node.IndexOf(" · ", StringComparison.Ordinal);
+            if (dot > 0) node = node.Substring(0, dot);
+            string key = code == "INCOMPATIBLE_DAEMON_VERSION" ? "sync.err_incompatible"
+                : code == "CONNECTION_HTTP_FAILED" ? "sync.err_http"
+                : code == "CONNECTION_FAILED" ? "sync.err_conn"
+                : code == "AUTHORIZATION_FAILED" ? "sync.err_auth" : null;
+            var t = key != null ? L.F(key, node) : L.F("sync.err_other", node, code);
+            if (S.NodeMode == "remote") t += " " + (S.NodeChoice == "auto" ? L.T("sync.switching") : L.T("sync.pick_auto"));
+            return t + "\n" + L.T("sync.safe");
+        }
+
+        // A node that answers but refuses wallet sync will not get better by waiting.
+        static bool RefusesSync(string code)
+        {
+            return code == "INCOMPATIBLE_DAEMON_VERSION" || code == "CONNECTION_HTTP_FAILED" || code == "AUTHORIZATION_FAILED";
+        }
+
+        // Automatic node choice: when the node is unreachable for 90 s (or refuses wallet sync for 15 s),
+        // switch to another healthy one.
         DateTime badSince = DateTime.MaxValue;
         void CheckFailover(Snapshot s)
         {
             bool bad = S.NodeMode == "remote" && S.NodeChoice == "auto" && (s.KnownHeight == 0 || !string.IsNullOrEmpty(s.LowerError));
             if (!bad) { badSince = DateTime.MaxValue; return; }
             if (badSince == DateTime.MaxValue) { badSince = DateTime.UtcNow; return; }
-            if ((DateTime.UtcNow - badSince).TotalSeconds < 90 || busy || overlay.Visibility == Visibility.Visible) return;
+            if ((DateTime.UtcNow - badSince).TotalSeconds < (RefusesSync(s.LowerError) ? 15 : 90) || busy || overlay.Visibility == Visibility.Visible) return;
             badSince = DateTime.MaxValue;
             if (W.NodeAddress != null) W.Avoid.Add(Nodes.Normalize(W.NodeAddress));
             Reconnect(false);
@@ -497,6 +520,7 @@ namespace BcnWallet
             if (navState == null) return;
             string state, color;
             if (!string.IsNullOrEmpty(s.LowerError) && s.KnownHeight == 0) { state = L.T("st.no_node"); color = "Bad"; }
+            else if (!string.IsNullOrEmpty(s.LowerError)) { state = L.T("st.node_problem"); color = "Warn"; }
             else if (S.NodeMode == "local" && s.NodeKnownHeight > 0 && s.NodeHeight + 2 < s.NodeKnownHeight) { state = L.T("st.node_sync"); color = "Warn"; }
             else if (!s.Synced) { state = L.T("st.syncing"); color = "Warn"; }
             else { state = L.T("st.synced"); color = "Good"; }

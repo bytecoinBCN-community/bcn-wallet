@@ -160,7 +160,12 @@ namespace BcnWallet
             syncPct.Text = synced ? "100%" : (f * 100).ToString(f > 0.999 ? "0.00" : "0.0", CultureInfo.InvariantCulture) + "%";
             syncPct.SetResourceReference(TextBlock.ForegroundProperty, synced ? "Good" : "Warn");
             syncBar.Set(synced ? 1 : f, synced ? "GoodDot" : "Warn");
-            syncText.Text = !string.IsNullOrEmpty(s.LowerError) ? s.LowerError : Num(s.WalletHeight) + " / " + Num(s.KnownHeight);
+            bool err = !string.IsNullOrEmpty(s.LowerError);
+            syncText.Text = err ? SyncErrorText(s.LowerError) : Num(s.WalletHeight) + " / " + Num(s.KnownHeight);
+            syncText.FontFamily = err ? FontFamily : U.Mono;
+            syncText.TextWrapping = TextWrapping.Wrap;
+            syncText.ToolTip = err ? "walletd: " + s.LowerError : null;
+            syncText.SetResourceReference(TextBlock.ForegroundProperty, err ? "Warn" : "Muted");
             if (S.NodeMode == "local")
             {
                 nodeSyncBox.Visibility = Visibility.Visible;

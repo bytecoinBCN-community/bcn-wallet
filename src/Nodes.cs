@@ -28,7 +28,7 @@ namespace BcnWallet
         public int Peers;
         public string RefHash = ""; // hash of the block at the common reference height
         public string Error = "";
-        public string Verdict = ""; // "ok" | "behind" | "fork" | "down"
+        public string Verdict = ""; // "ok" | "behind" | "fork" | "down" | "nowallet" (answers JSON-RPC but refuses wallet sync)
     }
 
     // Public bytecoind nodes the wallet can use without the blockchain, their health and agreement,
@@ -36,6 +36,7 @@ namespace BcnWallet
     public static class Nodes
     {
         // Nodes with an open JSON-RPC (checked 2026-11-15). Other nodes found by the network scan have RPC closed.
+        // On 2026-11-29 node01/node02 refused walletd's sync calls; Survey marks such nodes "nowallet" while that lasts.
         public static readonly KnownNode[] Known = {
             new KnownNode(WalletSettings.CommunityNode, "node.bytecoin.community", "nodes.op_community"),
             new KnownNode("https://node01.bytecoin.org:8091", "node01.bytecoin.org", "nodes.op_bcndev"),
@@ -116,7 +117,69 @@ namespace BcnWallet
                     n.Verdict = n.Height + MaxLag < best ? "behind" : (n.RefHash.Length > 0 && n.RefHash != majority && up.Count > 1) ? "fork" : "ok";
             }
             foreach (var n in list) if (!n.Ok) n.Verdict = "down";
+            // get_status and block hashes are plain JSON-RPC; walletd syncs through /binary_rpc, which a node may
+            // close (node01: "Authorization Required" for the mempool, node02: "Method not found", seen 2026-11-29)
+            Parallel(list.Where(n => n.Verdict == "ok").ToList(), n =>
+            {
+                var why = WalletSyncRefusal(n.Url);
+                if (why != null) { n.Verdict = "nowallet"; n.Error = why; }
+            });
             return list;
+        }
+
+        // The two binary requests walletd 3.5.1 sends while syncing, captured from walletd itself: sync_mem_pool with
+        // no known transactions, and sync_blocks from the genesis block. Only the JSON head of the answer is read.
+        static readonly byte[] ProbeMempool = Convert.FromBase64String(
+            "eyJpZCI6bnVsbCwianNvbnJwYyI6IjIuMCIsIm1ldGhvZCI6InN5bmNfbWVtX3Bvb2xfdjMuNC4wIiwicGFyYW1zIjp7fX0AAAE=");
+        static readonly byte[] ProbeBlocks = Convert.FromBase64String(
+            "eyJpZCI6bnVsbCwianNvbnJwYyI6IjIuMCIsIm1ldGhvZCI6InN5bmNfYmxvY2tzX3YzLjQuMyIsInBhcmFtcyI6e319AAGnQohcsB0Rt7NvuL8UYW1CzT2MFCmiJN9Br6gbhrijqIDIpNcG9AOAgEAA");
+
+        // null when the node serves wallet sync (or could not be asked), otherwise the node's own reason.
+        public static string WalletSyncRefusal(string url)
+        {
+            foreach (var body in new[] { ProbeMempool, ProbeBlocks })
+            {
+                string head;
+                try { head = BinaryHead(url, body, 8000); } catch { return null; }   // network trouble is judged by get_status
+                if (head.IndexOf("\"result\"", StringComparison.Ordinal) >= 0) continue;
+                try
+                {
+                    var err = J.Obj(new JavaScriptSerializer().DeserializeObject(head) as Dictionary<string, object>, "error");
+                    if (err != null) return J.Str(err, "message");
+                }
+                catch { }
+                return head.Length > 120 ? head.Substring(0, 120) : head;
+            }
+            return null;
+        }
+
+        // POST /binary_rpc and return the JSON part of the answer (up to the first zero byte), without the block data.
+        static string BinaryHead(string url, byte[] body, int timeoutMs)
+        {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            var req = (HttpWebRequest)WebRequest.Create(url + "/binary_rpc");
+            req.Method = "POST"; req.ContentType = "application/octet-stream"; req.Timeout = timeoutMs; req.ReadWriteTimeout = timeoutMs;
+            req.UserAgent = "bcn-wallet/" + App.Version; req.KeepAlive = false;
+            using (var s = req.GetRequestStream()) s.Write(body, 0, body.Length);
+            HttpWebResponse resp;
+            try { resp = (HttpWebResponse)req.GetResponse(); }
+            catch (WebException ex) { resp = ex.Response as HttpWebResponse; if (resp == null) throw; }
+            try
+            {
+                if ((int)resp.StatusCode != 200) return "HTTP " + (int)resp.StatusCode;
+                var buf = new byte[4096];
+                int n = 0, zero = -1;
+                using (var rs = resp.GetResponseStream())
+                    while (n < buf.Length && zero < 0)
+                    {
+                        int k = rs.Read(buf, n, buf.Length - n);
+                        if (k <= 0) break;
+                        zero = Array.IndexOf(buf, (byte)0, n, k);
+                        n += k;
+                    }
+                return Encoding.UTF8.GetString(buf, 0, zero >= 0 ? zero : n);
+            }
+            finally { req.Abort(); resp.Close(); }
         }
 
         // Auto choice: a random healthy node among those not much slower than the fastest. Spreading wallets
@@ -156,7 +219,7 @@ namespace BcnWallet
             var rep = new ChainReport();
             var st = Call(localUrl, "get_status", null, 8000);
             rep.LocalHeight = J.Long(st, "top_block_height");
-            var survey = Survey(refs).Where(n => n.Verdict == "ok").ToList();
+            var survey = Survey(refs).Where(n => n.Verdict == "ok" || n.Verdict == "nowallet").ToList();   // block hashes are fine from both
             rep.Sources = survey.Select(n => n.Url).ToList();
             if (survey.Count == 0 || rep.LocalHeight < 1) return rep;
             var heights = new List<long> { 0, 1, 1000 };

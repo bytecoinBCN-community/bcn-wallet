@@ -469,3 +469,15 @@ bk.sum_scan = A varredura começa em {0} (primeiro pagamento ou data de criaçã
 bk.sum_scan_all = O arquivo não tem data: a varredura passa por toda a blockchain e pode demorar.
 bk.addr_mismatch = A carteira restaurada tem outro endereço ({1}) que o do arquivo ({0}). Talvez a frase tivesse senha. Não envie fundos para este endereço e verifique o backup.
 bk.restored = Carteira restaurada do arquivo. O walletd escaneia só os blocos após o primeiro pagamento, então o saldo aparecerá em breve.
+# erros de conexão com o nó (lower_level_error do walletd)
+st.node_problem = Problema com o nó
+sync.err_incompatible = O nó {0} não entrega blocos às carteiras: a sincronização de carteiras está desativada nele.
+sync.err_http = O nó {0} recusou a sincronização (acesso fechado ou retornou um erro).
+sync.err_conn = Sem conexão com o nó {0}.
+sync.err_auth = O nó {0} pede uma senha para sincronizar.
+sync.err_other = O nó {0} informou o erro {1}.
+sync.switching = A carteira mudará sozinha para outro nó.
+sync.pick_auto = Escolha «Automático» ou outro nó em Configurações → Conexão.
+sync.safe = Seus fundos estão seguros: as chaves estão neste computador, o problema é só a conexão com o nó.
+nodes.nowallet = não atende carteiras
+nodes.answer = Resposta do nó: {0}

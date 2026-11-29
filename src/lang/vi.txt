@@ -469,3 +469,15 @@ bk.sum_scan = Quét bắt đầu từ {0} (khoản thanh toán đầu tiên ho�
 bk.sum_scan_all = Tệp không có ngày: sẽ quét toàn bộ blockchain và có thể mất nhiều thời gian.
 bk.addr_mismatch = Ví đã khôi phục có địa chỉ khác ({1}) so với trong tệp ({0}). Có thể cụm từ có mật khẩu. Đừng gửi tiền đến địa chỉ này và hãy kiểm tra bản sao lưu.
 bk.restored = Đã khôi phục ví từ tệp. walletd chỉ quét các khối sau khoản thanh toán đầu tiên, nên số dư sẽ sớm hiện ra.
+# lỗi kết nối với nút (lower_level_error của walletd)
+st.node_problem = Sự cố với nút
+sync.err_incompatible = Nút {0} không cung cấp khối cho ví: tính năng đồng bộ ví đã bị tắt ở đó.
+sync.err_http = Nút {0} từ chối đồng bộ (đã đóng truy cập hoặc trả về lỗi).
+sync.err_conn = Không kết nối được với nút {0}.
+sync.err_auth = Nút {0} yêu cầu mật khẩu để đồng bộ.
+sync.err_other = Nút {0} báo lỗi {1}.
+sync.switching = Ví sẽ tự chuyển sang nút khác.
+sync.pick_auto = Chọn «Tự động» hoặc nút khác trong Cài đặt → Kết nối.
+sync.safe = Tiền của bạn an toàn: khóa nằm trên máy tính này, chỉ có kết nối với nút gặp sự cố.
+nodes.nowallet = không phục vụ ví
+nodes.answer = Phản hồi của nút: {0}

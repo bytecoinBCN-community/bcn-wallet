@@ -469,3 +469,15 @@ bk.sum_scan = Pemindaian dimulai dari {0} (pembayaran pertama atau tanggal pembu
 bk.sum_scan_all = Berkas tidak memiliki tanggal: pemindaian mencakup seluruh blockchain dan bisa lama.
 bk.addr_mismatch = Dompet yang dipulihkan memiliki alamat lain ({1}) daripada di berkas ({0}). Mungkin frasanya memakai kata sandi. Jangan kirim dana ke alamat ini dan periksa cadangannya.
 bk.restored = Dompet dipulihkan dari berkas. walletd hanya memindai blok setelah pembayaran pertama, jadi saldo akan segera muncul.
+# galat koneksi ke node (lower_level_error walletd)
+st.node_problem = Masalah node
+sync.err_incompatible = Node {0} tidak memberikan blok ke dompet: sinkronisasi dompet dimatikan di sana.
+sync.err_http = Node {0} menolak sinkronisasi (akses ditutup atau mengembalikan galat).
+sync.err_conn = Tidak ada koneksi ke node {0}.
+sync.err_auth = Node {0} meminta kata sandi untuk sinkronisasi.
+sync.err_other = Node {0} melaporkan galat {1}.
+sync.switching = Dompet akan beralih sendiri ke node lain.
+sync.pick_auto = Pilih «Otomatis» atau node lain di Pengaturan → Koneksi.
+sync.safe = Dana Anda aman: kunci ada di komputer ini, masalahnya hanya koneksi ke node.
+nodes.nowallet = tidak melayani dompet
+nodes.answer = Jawaban node: {0}
