@@ -148,6 +148,8 @@ namespace BcnWallet
 
         public bool Running { get { lock (gate) return p != null && !p.HasExited; } }
 
+        public int Pid { get { lock (gate) { try { return p != null && !p.HasExited ? p.Id : 0; } catch { return 0; } } } }
+
         public List<string> Tail { get { lock (tail) return new List<string>(tail); } }
 
         public void Start(string exe, string args, IList<string> stdin)

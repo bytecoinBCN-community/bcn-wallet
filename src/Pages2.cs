@@ -208,7 +208,10 @@ namespace BcnWallet
             var c1 = U.Switch(L.T("set.tray"), L.T("set.tray_hint"), S.MinimizeToTray, v => { S.MinimizeToTray = v; S.Save(); });
             var c2 = U.Switch(L.T("set.autorun"), L.T("set.autorun_hint"), S.StartWithWindows, v => { S.StartWithWindows = v; SetAutorun(v); S.Save(); });
             var c3 = U.Switch(L.T("set.hide"), null, S.HideBalance, v => { S.HideBalance = v; S.Save(); if (snap != null) UpdateOverview(snap); });
-            foreach (var c in new[] { c1, c2, c3 }) { c.Margin = new Thickness(0, 14, 0, 0); run.Children.Add(c); }
+            // BCN P2P may send trade deposits from this wallet (P2PLink); off unless the user turns it on.
+            // The same switch is on the P2P exchange page (P2PPage.cs).
+            var c4 = P2PSwitch(L.T("set.p2p"), L.T("set.p2p_hint"));
+            foreach (var c in new[] { c1, c2, c3, c4 }) { c.Margin = new Thickness(0, 14, 0, 0); run.Children.Add(c); }
             var row1 = U.Columns("1*", U.Card(look), 14, null, "1*", U.Card(run));
             row1.Margin = new Thickness(0, 18, 0, 0);
             sp.Children.Add(row1);

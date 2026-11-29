@@ -30,6 +30,7 @@ namespace BcnWallet
         public int FeeLevel { get; set; }           // 0 economy, 1 normal, 2 fast
         public int Anonymity { get; set; }          // mixins per input; walletd default 6
         public bool HideBalance { get; set; }
+        public bool AllowP2P { get; set; }         // BCN P2P may use the open wallet's walletd (P2PLink); off by default
         public List<Contact> Contacts { get; set; }
 
         // The public node of the Bytecoin community (see bytecoin.community): HTTPS, CORS, no logs of wallet data.

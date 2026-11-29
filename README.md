@@ -55,6 +55,7 @@ Full-node mode needs a bytecoind *data folder* — the folder that contains the 
 - Community page: link to [BCN Miner](https://github.com/bytecoinBCN-community/bcn-miner) with one-click "copy my address for mining", the community pool, site, explorer, web wallet, Telegram and GitHub.
 - Tray icon with notifications about incoming payments, start with Windows, hide amounts.
 - **iOS · Android · Web** page: move the wallet to [Amethyst Web Wallet](https://web.bytecoin.community) (browser, or installed app on iPhone/Android) with an encrypted `.amwbackup` file, and restore such a file here (start screen → "From .amwbackup file").
+- **P2P exchange** page: what BCN P2P (the community's peer-to-peer exchange, a separate program) is, how a deal works, the warnings to read before trading, a button to start BCNP2P.exe, and the switch **Allow BCN P2P** (also in Settings).
 
 ### Phone and web: the `.amwbackup` file
 
@@ -74,6 +75,7 @@ The file follows the Amethyst Web Wallet format (`docs/amwbackup-format.md` in i
 
 - The wallet file is encrypted by walletd with your password. Passwords and the mnemonic are passed to walletd through its standard input (UTF-8), never on the command line, and are never written to disk by the GUI. While a wallet is open, its password stays in the program's memory so it can reconnect after you change node settings; "Close wallet" clears it.
 - walletd listens only on `127.0.0.1`, on a free random port, with a new random HTTP password every start.
+- **Allow BCN P2P** is off by default and asks for the wallet password to turn on. While it is on and a wallet is open, walletd's address, HTTP password and process id are written to `%LOCALAPPDATA%\BCN Wallet\p2p-link.json` (access for the current Windows user only, no inherited rights); BCN P2P reads it and can then send from the wallet without asking here. The file is deleted when the wallet closes or the switch is turned off. Any program running under the same Windows account could read it, so turn it on only while trading.
 - walletd and bytecoind run in a Job Object: if the wallet closes or crashes, they stop with it.
 - The GUI never sends your keys anywhere. In mode without the blockchain the remote node gets the same requests as from any Bytecoin wallet; transaction privacy (ring signatures, one-time addresses) is provided by Bytecoin itself.
 - When walletd/bytecoind are missing (builds from source), the wallet offers to download the official archive and installs it only if its SHA-256 matches the value pinned in the code.

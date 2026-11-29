@@ -318,6 +318,8 @@ namespace BcnWallet
             File = Path.GetFullPath(req.File);
             Password = req.Password;
             rpc = r;
+            linkUrl = "http://127.0.0.1:" + port; linkAuth = auth;
+            UpdateP2PLink();
             pollKey = "";
             // an amethyst wallet restored from its phrase starts with one address; recreate the others by index
             if (req.Kind == OpenKind.Restore && req.AddressCount > Info.AddressCount && Info.Type == "amethyst")
@@ -447,8 +449,19 @@ namespace BcnWallet
             return snap;
         }
 
+        string linkUrl, linkAuth;
+
+        // BCN P2P (the exchange) uses the open wallet only when the user allows it in Settings: then its walletd
+        // address and password are in P2PLink.FilePath (readable by this Windows user only) while the wallet is open.
+        public void UpdateP2PLink()
+        {
+            if (S.AllowP2P && rpc != null && Info != null && linkUrl != null) P2PLink.Write(linkUrl, linkAuth, walletd.Pid, Info.FirstAddress, Info.Net, File);
+            else P2PLink.Remove();
+        }
+
         void StopWalletd()
         {
+            P2PLink.Remove();
             Interlocked.Increment(ref generation);
             rpc = null;
             walletd.Stop(15000);

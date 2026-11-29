@@ -183,7 +183,8 @@ namespace BcnWallet
             body.Children.Add(BuildNav());
             var host = new Grid();
             Grid.SetColumn(host, 1);
-            pages = new FrameworkElement[] { BuildOverview(), BuildSend(), BuildReceive(), BuildHistory(), BuildContacts(), BuildCommunity(), BuildMobile(), BuildSettings() };
+            p2pSwitches.Clear();
+            pages = new FrameworkElement[] { BuildOverview(), BuildSend(), BuildReceive(), BuildHistory(), BuildContacts(), BuildCommunity(), BuildP2P(), BuildMobile(), BuildSettings() };
             foreach (var p in pages) { p.Visibility = Visibility.Collapsed; host.Children.Add(p); }
             pages[0].Visibility = Visibility.Visible;
             currentPage = 0;
@@ -208,8 +209,8 @@ namespace BcnWallet
             brand.Margin = new Thickness(10, 0, 10, 20);
             top.Children.Add(brand);
 
-            string[] labels = { L.T("nav.overview"), L.T("nav.send"), L.T("nav.receive"), L.T("nav.history"), L.T("nav.contacts"), L.T("nav.community"), L.T("nav.mobile"), L.T("nav.settings") };
-            string[] icons = { U.IcHome, U.IcSend, U.IcReceive, U.IcHistory, U.IcBook, U.IcPeople, U.IcPhone, U.IcSettings };
+            string[] labels = { L.T("nav.overview"), L.T("nav.send"), L.T("nav.receive"), L.T("nav.history"), L.T("nav.contacts"), L.T("nav.community"), L.T("nav.p2p"), L.T("nav.mobile"), L.T("nav.settings") };
+            string[] icons = { U.IcHome, U.IcSend, U.IcReceive, U.IcHistory, U.IcBook, U.IcPeople, U.IcSwap, U.IcPhone, U.IcSettings };
             navs = new RadioButton[labels.Length];
             for (int i = 0; i < labels.Length; i++)
             {
@@ -261,7 +262,8 @@ namespace BcnWallet
             if (idx == 2) RefreshAddresses();
             if (idx == 3) ReloadHistory();
             if (idx == 4) RebuildContacts();
-            if (idx == 7) RefreshSettings();
+            if (idx == 6) RefreshP2P();
+            if (idx == 8) RefreshSettings();
         }
 
         void Go(int idx) { if (navs != null) navs[idx].IsChecked = true; }
