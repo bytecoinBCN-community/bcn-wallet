@@ -46,7 +46,7 @@ namespace BcnWallet
                 steps.Children.Add(why);
             }
 
-            var qr = new Image { Width = 150, Height = 150, Stretch = Stretch.Uniform };
+            var qr = new Image { Width = 150, Height = 150, Stretch = Stretch.Uniform, FlowDirection = FlowDirection.LeftToRight };
             RenderOptions.SetBitmapScalingMode(qr, BitmapScalingMode.NearestNeighbor);
             try { qr.Source = Qr.Image(App.WebWalletUrl); } catch { }
             var qrBox = new Border { CornerRadius = new CornerRadius(8), Background = Brushes.White, Padding = new Thickness(6), Child = qr, HorizontalAlignment = HorizontalAlignment.Center };
@@ -140,7 +140,7 @@ namespace BcnWallet
             var ok = U.Btn(L.T("b.continue"), "Primary", (a, e) =>
             {
                 if (p0.Password != W.Password) { err.Text = L.T("err.207"); return; }
-                if (p1.Password.Length < Backup.MinPassword) { err.Text = L.F("bk.pw_short", Backup.MinPassword); return; }
+                if (p1.Password.Length < Backup.MinPassword) { U.SetText(err, L.F("bk.pw_short", Backup.MinPassword)); return; }
                 if (p1.Password != p2.Password) { err.Text = L.T("pw.mismatch"); return; }
                 if (p1.Password == p0.Password) { err.Text = L.T("bk.pw_same"); return; }
                 var dlg = new Microsoft.Win32.SaveFileDialog

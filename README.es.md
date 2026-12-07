@@ -68,7 +68,7 @@ El modo nodo completo necesita una *carpeta de datos* de bytecoind, la que conti
 
 ## Idiomas
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文: el mismo conjunto que [bytecoin.community](https://bytecoin.community). Ajustes → Apariencia → Idioma, o los botones de la pantalla de inicio. «Sistema» sigue el idioma de Windows y, si no está disponible, usa inglés.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Los ocho primeros son el mismo conjunto que [bytecoin.community](https://bytecoin.community); con los demás, los enlaces al sitio abren su versión en inglés. El árabe, el persa y el urdu usan diseño de derecha a izquierda (direcciones, importes y rutas siguen de izquierda a derecha). Ajustes → Apariencia → Idioma, o los botones de la pantalla de inicio. «Sistema» sigue el idioma de Windows y, si no está disponible, usa inglés.
 
 Las traducciones están en `src/lang/<código>.txt` como líneas `clave = texto` (`{0}` es un marcador y `\n` un salto de línea). Para corregir una traducción sin recompilar, ponga `<código>.txt` en una carpeta `lang` junto a `BCNWallet.exe`. El ucraniano y el inglés se escribieron a mano; los demás idiomas se tradujeron con ayuda de máquina, y las revisiones de hablantes nativos son bienvenidas.
 

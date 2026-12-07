@@ -54,7 +54,8 @@ namespace BcnWallet
             Width = Math.Max(MinWidth, Math.Min(1280, wa.Width * 0.94));
             Height = Math.Max(MinHeight, Math.Min(800, wa.Height * 0.94));
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI");
+            FontFamily = new FontFamily(L.Font);
+            FlowDirection = L.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             FontSize = 13;
             SetResourceReference(BackgroundProperty, "Bg");
             SetResourceReference(ForegroundProperty, "Text");
@@ -98,7 +99,13 @@ namespace BcnWallet
 
         void SetLangAttr()
         {
-            try { Language = System.Windows.Markup.XmlLanguage.GetLanguage(L.Code == "zh" ? "zh-CN" : L.Code); } catch { }
+            try { Language = System.Windows.Markup.XmlLanguage.GetLanguage(L.CultureName); } catch { }
+            // Under fa/ar culture WPF may treat Latin digits as Arabic numbers, which splits ":443" off a URL in RTL text.
+            NumberSubstitution.SetCultureSource(this, NumberCultureSource.Override);
+            NumberSubstitution.SetCultureOverride(this, new System.Globalization.CultureInfo("en-US"));
+            NumberSubstitution.SetSubstitution(this, NumberSubstitutionMethod.European);
+            FontFamily = new FontFamily(L.Font);
+            FlowDirection = L.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         }
 
         void SyncMaximized()
@@ -231,8 +238,8 @@ namespace BcnWallet
             navDot = U.Dot("Muted");
             navState = U.T(L.T("st.connecting"), 13, "Muted", true);
             status.Children.Add(U.H(8, navDot, navState));
-            navHeight = U.T("", 12, "Muted"); navHeight.FontFamily = U.Mono; navHeight.Margin = new Thickness(0, 6, 0, 0);
-            navNode = U.T(NodeLabel(), 12, "Muted"); navNode.FontFamily = U.Mono; navNode.Margin = new Thickness(0, 6, 0, 0);
+            navHeight = U.T("", 12, "Muted"); navHeight.FontFamily = U.Mono; navHeight.FlowDirection = FlowDirection.LeftToRight; navHeight.Margin = new Thickness(0, 6, 0, 0);
+            navNode = U.T(NodeLabel(), 12, "Muted"); navNode.FontFamily = U.Mono; navNode.FlowDirection = FlowDirection.LeftToRight; navNode.Margin = new Thickness(0, 6, 0, 0);
             navNode.TextTrimming = TextTrimming.CharacterEllipsis; navNode.TextWrapping = TextWrapping.NoWrap;
             status.Children.Add(navHeight);
             status.Children.Add(navNode);
@@ -420,7 +427,7 @@ namespace BcnWallet
 
         static CultureInfo Culture()
         {
-            try { return CultureInfo.GetCultureInfo(L.Code == "zh" ? "zh-CN" : L.Code); } catch { return CultureInfo.InvariantCulture; }
+            try { return CultureInfo.GetCultureInfo(L.CultureName); } catch { return CultureInfo.InvariantCulture; }
         }
 
         static string Date(long unix)
@@ -530,7 +537,7 @@ namespace BcnWallet
             navState.SetResourceReference(TextBlock.ForegroundProperty, color);
             navDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, color == "Good" ? "GoodDot" : color);
             long h = S.NodeMode == "local" && s.NodeHeight > 0 ? s.NodeHeight : s.KnownHeight;
-            navHeight.Text = L.F("nav.block", Num(h), s.Peers);
+            U.SetText(navHeight, L.F("nav.block", Num(h), s.Peers));
             navNode.Text = NodeLabel();
             navNode.ToolTip = W.NodeAddress;
             if (tray != null) tray.Text = "BCN Wallet · " + (S.HideBalance ? "•••" : Amount.Format(s.Spendable) + " BCN");

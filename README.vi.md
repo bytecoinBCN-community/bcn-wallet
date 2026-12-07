@@ -68,7 +68,7 @@ Chế độ nút đầy đủ cần một *thư mục dữ liệu* của bytecoi
 
 ## Ngôn ngữ
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文: cùng bộ ngôn ngữ với [bytecoin.community](https://bytecoin.community). Cài đặt → Giao diện → Ngôn ngữ, hoặc các nút trên màn hình khởi động. «Hệ thống» theo ngôn ngữ giao diện Windows và dùng tiếng Anh nếu không có.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Tám ngôn ngữ đầu trùng với bộ của [bytecoin.community](https://bytecoin.community); với các ngôn ngữ còn lại, liên kết tới trang web mở bản tiếng Anh. Tiếng Ả Rập, Ba Tư và Urdu dùng bố cục từ phải sang trái (địa chỉ, số tiền và đường dẫn vẫn từ trái sang phải). Cài đặt → Giao diện → Ngôn ngữ, hoặc các nút trên màn hình khởi động. «Hệ thống» theo ngôn ngữ giao diện Windows và dùng tiếng Anh nếu không có.
 
 Bản dịch nằm trong `src/lang/<mã>.txt` dưới dạng các dòng `khóa = văn bản` (`{0}` là chỗ giữ chỗ, `\n` là xuống dòng). Để sửa một bản dịch mà không cần biên dịch lại, đặt `<mã>.txt` vào thư mục `lang` cạnh `BCNWallet.exe`. Tiếng Ukraina và tiếng Anh được viết tay; các ngôn ngữ khác được dịch với sự hỗ trợ của máy, rất hoan nghênh người bản ngữ góp ý.
 

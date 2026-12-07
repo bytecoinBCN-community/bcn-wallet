@@ -12,8 +12,38 @@ namespace BcnWallet
     // A translation can be overridden or added without rebuilding: put <code>.txt into a "lang" folder next to the exe.
     public static class L
     {
-        public static readonly string[] Codes = { "uk", "en", "es", "pt", "tr", "id", "vi", "zh" };
-        public static readonly string[] Names = { "Українська", "English", "Español", "Português", "Türkçe", "Bahasa Indonesia", "Tiếng Việt", "中文" };
+        public static readonly string[] Codes = { "uk", "en", "es", "pt", "tr", "id", "vi", "zh",
+            "de", "fr", "it", "bg", "hu", "ja", "ko", "hi", "th", "ar", "fa", "ur" };
+        public static readonly string[] Names = { "Українська", "English", "Español", "Português", "Türkçe", "Bahasa Indonesia", "Tiếng Việt", "中文",
+            "Deutsch", "Français", "Italiano", "Български", "Magyar", "日本語", "한국어", "हिन्दी", "ไทย", "العربية", "فارسی", "اردو" };
+
+        // Languages of bytecoin.community; the others link to its English pages.
+        public static readonly string[] SiteCodes = { "uk", "en", "es", "pt", "tr", "id", "vi", "zh" };
+
+        // Written right to left: the window is mirrored, addresses, amounts and QR codes stay left to right.
+        public static bool Rtl { get { return Code == "ar" || Code == "fa" || Code == "ur"; } }
+
+        public static string CultureName { get { return Code == "zh" ? "zh-CN" : Code ?? "en"; } }
+
+        // Segoe UI covers Latin, Cyrillic, Greek, Arabic and Vietnamese. The script font comes right after it, so that
+        // Han characters in Japanese use Japanese glyph forms (not Chinese ones) and Devanagari/Thai/Hangul look native.
+        public static string Font
+        {
+            get
+            {
+                string script;
+                switch (Code)
+                {
+                    case "ja": script = "Yu Gothic UI, Meiryo UI, "; break;
+                    case "ko": script = "Malgun Gothic, "; break;
+                    case "zh": script = "Microsoft YaHei UI, "; break;
+                    case "hi": script = "Nirmala UI, "; break;
+                    case "th": script = "Leelawadee UI, "; break;
+                    default: script = ""; break;
+                }
+                return "Segoe UI Variable Text, Segoe UI, " + script + "Microsoft YaHei UI, Nirmala UI, Leelawadee UI, Malgun Gothic";
+            }
+        }
 
         static Dictionary<string, string> cur = new Dictionary<string, string>();
         static Dictionary<string, string> en = new Dictionary<string, string>();
@@ -33,7 +63,7 @@ namespace BcnWallet
             Code = code;
             try
             {
-                var ci = CultureInfo.GetCultureInfo(code == "zh" ? "zh-CN" : code);
+                var ci = CultureInfo.GetCultureInfo(CultureName);
                 System.Threading.Thread.CurrentThread.CurrentUICulture = ci;
             }
             catch { }
@@ -82,7 +112,25 @@ namespace BcnWallet
 
         public static string F(string key, params object[] args)
         {
+            if (Rtl && args != null)
+            {
+                // URLs, paths, addresses and numbers inside a right-to-left sentence would otherwise be split up by the
+                // bidi algorithm ("https://" ... ":443"): mark each such value (LRM LRO ... PDF LRM); U.SetText turns the marked part into a left-to-right Span, since WPF ignores these characters.
+                var a = new object[args.Length];
+                for (int i = 0; i < args.Length; i++)
+                {
+                    var s = Convert.ToString(args[i], CultureInfo.CurrentCulture);
+                    a[i] = s != null && s.Length > 0 && !HasRtlLetters(s) ? "\u200E\u202D" + s + "\u202C\u200E" : args[i];
+                }
+                args = a;
+            }
             try { return string.Format(T(key), args); } catch { return T(key); }
+        }
+
+        static bool HasRtlLetters(string s)
+        {
+            foreach (char c in s) if ((c >= '֐' && c <= 'ࣿ') || (c >= 'יִ' && c <= 'ﻼ')) return true;
+            return false;
         }
     }
 }

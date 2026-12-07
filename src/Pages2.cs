@@ -45,11 +45,11 @@ namespace BcnWallet
             foreach (var c in S.Contacts.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase))
             {
                 var cc = c;
-                var addr = U.T(c.Address, 12, "Muted"); addr.FontFamily = U.Mono; addr.TextTrimming = TextTrimming.CharacterEllipsis; addr.TextWrapping = TextWrapping.NoWrap;
+                var addr = U.T(c.Address, 12, "Muted"); addr.FontFamily = U.Mono; addr.FlowDirection = FlowDirection.LeftToRight; addr.TextTrimming = TextTrimming.CharacterEllipsis; addr.TextWrapping = TextWrapping.NoWrap;
                 var info = U.V(3, U.T(c.Name, 14, "Text", true), addr);
                 if (!string.IsNullOrEmpty(c.PaymentId))
                 {
-                    var p = U.T("Payment ID " + c.PaymentId, 11, "Muted"); p.FontFamily = U.Mono; p.TextTrimming = TextTrimming.CharacterEllipsis; p.TextWrapping = TextWrapping.NoWrap;
+                    var p = U.T("Payment ID " + c.PaymentId, 11, "Muted"); p.FontFamily = U.Mono; p.FlowDirection = FlowDirection.LeftToRight; p.TextTrimming = TextTrimming.CharacterEllipsis; p.TextWrapping = TextWrapping.NoWrap;
                     info.Children.Add(p);
                 }
                 var send = U.Btn(L.T("nav.send"), "Small", (a, b) => { Go(1); sendAddr.Text = cc.Address; sendPid.Text = cc.PaymentId ?? ""; sendAmount.Focus(); }, U.IcSend);
@@ -70,7 +70,7 @@ namespace BcnWallet
         {
             WrapPanel bp;
             var sp = Dialog(isNew ? L.T("c.add") : L.T("c.edit"), null, out bp);
-            var name = U.Field(c.Name, L.T("c.name")); name.FontFamily = FontFamily;
+            var name = U.Field(c.Name, L.T("c.name")); name.FontFamily = FontFamily; name.FlowDirection = FlowDirection;
             var addr = U.Field(c.Address, L.T("s.to"));
             var pid = U.Field(c.PaymentId ?? "", L.T("s.pid"));
             var l1 = U.Labeled(L.T("c.name"), name); l1.Margin = new Thickness(0, 14, 0, 0);
@@ -270,7 +270,7 @@ namespace BcnWallet
             // wallet
             var wal = new StackPanel();
             wal.Children.Add(U.H2(L.T("set.wallet")));
-            var wf = U.T(W.File ?? "", 12, "Muted"); wf.FontFamily = U.Mono; wf.Margin = new Thickness(0, 8, 0, 0);
+            var wf = U.T(W.File ?? "", 12, "Muted"); wf.FontFamily = U.Mono; wf.FlowDirection = FlowDirection.LeftToRight; wf.Margin = new Thickness(0, 8, 0, 0);
             wal.Children.Add(wf);
             var wb = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             var b1 = U.Btn(W.Info != null && W.Info.Type == "legacy" ? L.T("set.show_keys") : L.T("set.show_words"), "Secondary", (a, b) => ShowSecretFlow(), U.IcKey);
@@ -383,7 +383,7 @@ namespace BcnWallet
             Run(() => res = Nodes.Survey(S.AllNodes()), () =>
             {
                 foreach (var s in res) nodeStatus[s.Url] = s;
-                nodeApplyNote.Text = L.F("nodes.checked", res.Count(x => x.Verdict == "ok"), res.Count);
+                U.SetText(nodeApplyNote, L.F("nodes.checked", res.Count(x => x.Verdict == "ok"), res.Count));
                 RebuildNodeList();
             }, ex => nodeApplyNote.Text = Msg(ex));
         }

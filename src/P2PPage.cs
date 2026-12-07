@@ -123,7 +123,7 @@ namespace BcnWallet
             p2pApp.Text = exe != null ? L.F("p2p.app_found", exe) : L.T("p2p.app_missing");
             bool open = W.IsOpen && W.Info != null;
             bool linked = S.AllowP2P && open && File.Exists(P2PLink.FilePath);
-            if (linked) p2pState.Text = L.F("p2p.state_on", Short(W.Info.FirstAddress));
+            if (linked) U.SetText(p2pState, L.F("p2p.state_on", Short(W.Info.FirstAddress)));
             else if (S.AllowP2P) p2pState.Text = L.T("p2p.state_wait");
             else p2pState.Text = L.T("p2p.state_off");
             p2pStateBox.SetResourceReference(Border.BackgroundProperty, linked ? "WarnBg" : "Input");

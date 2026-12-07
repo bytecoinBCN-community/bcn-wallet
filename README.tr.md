@@ -68,7 +68,7 @@ Tam düğüm modu bir bytecoind *veri klasörüne*, yani `blockchain` alt klasö
 
 ## Diller
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文: [bytecoin.community](https://bytecoin.community) ile aynı set. Ayarlar → Görünüm → Dil ya da başlangıç ekranındaki düğmeler. «Sistem», Windows arayüz dilini izler; yoksa İngilizceye döner.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. İlk sekizi [bytecoin.community](https://bytecoin.community) ile aynı set; diğerlerinde siteye giden bağlantılar İngilizce sürümü açar. Arapça, Farsça ve Urduca sağdan sola düzen kullanır (adresler, tutarlar ve yollar soldan sağa kalır). Ayarlar → Görünüm → Dil ya da başlangıç ekranındaki düğmeler. «Sistem», Windows arayüz dilini izler; yoksa İngilizceye döner.
 
 Çeviriler `src/lang/<kod>.txt` içinde `anahtar = metin` satırları olarak durur (`{0}` bir yer tutucu, `\n` satır sonu). Yeniden derlemeden bir çeviriyi düzeltmek için `<kod>.txt` dosyasını `BCNWallet.exe`'nin yanındaki `lang` klasörüne koyun. Ukraynaca ve İngilizce elle yazıldı; diğer diller makine desteğiyle çevrildi, ana dili konuşanların düzeltmeleri memnuniyetle karşılanır.
 

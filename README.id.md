@@ -68,7 +68,7 @@ Mode node penuh membutuhkan *folder data* bytecoind, yaitu folder yang berisi su
 
 ## Bahasa
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文: set yang sama dengan [bytecoin.community](https://bytecoin.community). Pengaturan → Tampilan → Bahasa, atau tombol di layar awal. «Sistem» mengikuti bahasa antarmuka Windows dan kembali ke bahasa Inggris jika tidak tersedia.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Delapan yang pertama sama dengan set [bytecoin.community](https://bytecoin.community); untuk bahasa lainnya, tautan ke situs membuka versi bahasa Inggris. Bahasa Arab, Persia, dan Urdu memakai tata letak kanan ke kiri (alamat, jumlah, dan path tetap kiri ke kanan). Pengaturan → Tampilan → Bahasa, atau tombol di layar awal. «Sistem» mengikuti bahasa antarmuka Windows dan kembali ke bahasa Inggris jika tidak tersedia.
 
 Terjemahan ada di `src/lang/<kode>.txt` sebagai baris `kunci = teks` (`{0}` adalah penanda tempat, `\n` jeda baris). Untuk memperbaiki terjemahan tanpa membangun ulang, taruh `<kode>.txt` ke folder `lang` di samping `BCNWallet.exe`. Bahasa Ukraina dan Inggris ditulis manual; bahasa lain diterjemahkan dengan bantuan mesin, dan koreksi dari penutur asli sangat diterima.
 

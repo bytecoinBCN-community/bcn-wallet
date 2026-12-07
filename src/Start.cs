@@ -91,10 +91,12 @@ namespace BcnWallet
                 {
                     var file = f;
                     var name = U.T(Path.GetFileNameWithoutExtension(f), 14, "Text", true);
-                    var path = U.T(f, 11, "Muted"); path.FontFamily = U.Mono; path.TextTrimming = TextTrimming.CharacterEllipsis; path.TextWrapping = TextWrapping.NoWrap;
+                    var path = U.T(f, 11, "Muted"); path.FontFamily = U.Mono; path.FlowDirection = FlowDirection.LeftToRight; path.TextTrimming = TextTrimming.CharacterEllipsis; path.TextWrapping = TextWrapping.NoWrap;
+                    if (L.Rtl) path.TextAlignment = TextAlignment.Right;
                     var col = U.V(2, name, path);
                     var arrow = U.T(L.T("start.open_btn"), 13, "Link", true);
                     arrow.VerticalAlignment = VerticalAlignment.Center;
+                    arrow.Margin = new Thickness(12, 0, 0, 0);
                     var row = new Button { Style = U.St("Row"), Padding = new Thickness(10, 8, 10, 8), Content = U.Columns("auto", Wrap(U.Icon(U.IcLock, 18), 12), "1*", col, "auto", arrow) };
                     AutomationProperties.SetName(row, Path.GetFileName(f));
                     row.Margin = new Thickness(-10, 8, -10, 0);
@@ -143,11 +145,11 @@ namespace BcnWallet
         void UpdateModeDesc()
         {
             if (modeDesc == null) return;
-            if (S.NodeMode != "local") { modeDesc.Text = L.F("mode.remote_d", S.NodeChoice == "auto" ? L.T("nodes.auto") : S.NodeChoice); return; }
+            if (S.NodeMode != "local") { U.SetText(modeDesc, L.F("mode.remote_d", S.NodeChoice == "auto" ? L.T("nodes.auto") : S.NodeChoice)); return; }
             var t = L.F("mode.local_d", S.EffectiveBlockchainDir);
             long have = Disk.ChainSize(S.EffectiveBlockchainDir);
             if (have > (1L << 30)) t += "\n" + L.F("disk.have", Disk.Gb(have));
-            modeDesc.Text = t;
+            U.SetText(modeDesc, t);
         }
 
         // The blockchain folder to offer: the one already chosen, otherwise the official wallet's
@@ -330,7 +332,7 @@ namespace BcnWallet
             {
                 var n = U.T((i + 1).ToString(CultureInfo.InvariantCulture), 11, "Muted");
                 n.Width = 22; n.VerticalAlignment = VerticalAlignment.Center;
-                var t = U.T(w[i], 13, "Text", true); t.FontFamily = U.Mono;
+                var t = U.T(w[i], 13, "Text", true); t.FontFamily = U.Mono; t.FlowDirection = FlowDirection.LeftToRight;
                 var cell = new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 0, 6, 6),
                     Child = U.H(4, n, t) };
                 cell.SetResourceReference(Border.BackgroundProperty, "Input");
@@ -392,7 +394,7 @@ namespace BcnWallet
             var sp = Dialog(title, L.T("pw.text"), out bp);
             if (extra != null) sp.Children.Add(extra);
             var name = U.Field(NextWalletName(), L.T("f.name"));
-            name.FontFamily = FontFamily;
+            name.FontFamily = FontFamily; name.FlowDirection = FlowDirection;
             var nl = U.Labeled(L.T("f.name"), name, L.F("f.name_hint", WalletSettings.WalletsDir));
             nl.Margin = new Thickness(0, 14, 0, 0);
             sp.Children.Add(nl);

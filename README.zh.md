@@ -68,7 +68,7 @@ Bytecoin（BCN）桌面钱包。**可下载区块链，也可不下载**，密�
 
 ## 语言
 
-Українська、English、Español、Português、Türkçe、Bahasa Indonesia、Tiếng Việt、中文：与 [bytecoin.community](https://bytecoin.community) 相同的一组语言。在“设置 → 外观 → 语言”或启动界面的按钮中切换。“系统”跟随 Windows 界面语言，不支持时使用英语。
+Українська、English、Español、Português、Türkçe、Bahasa Indonesia、Tiếng Việt、中文、Deutsch、Français、Italiano、Български、Magyar、日本語、한국어、हिन्दी、ไทย、العربية、فارسی、اردو。前八种与 [bytecoin.community](https://bytecoin.community) 相同；选择其他语言时，网站链接打开英文版。阿拉伯语、波斯语和乌尔都语使用从右到左的布局（地址、金额和路径仍为从左到右）。在“设置 → 外观 → 语言”或启动界面的按钮中切换。“系统”跟随 Windows 界面语言，不支持时使用英语。
 
 翻译位于 `src/lang/<代码>.txt`，每行格式为 `键 = 文本`（`{0}` 为占位符，`\n` 为换行）。如需不重新构建就修正翻译，把 `<代码>.txt` 放进 `BCNWallet.exe` 旁边的 `lang` 文件夹即可。乌克兰语和英语为人工撰写，其他语言借助机器翻译，欢迎母语使用者校对。
 

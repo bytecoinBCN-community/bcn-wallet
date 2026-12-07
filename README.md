@@ -84,7 +84,7 @@ The file follows the Amethyst Web Wallet format (`docs/amwbackup-format.md` in i
 
 ## Languages
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文 — the same set as [bytecoin.community](https://bytecoin.community). Settings → Appearance → Language, or the buttons on the start screen. "System" follows the Windows UI language and falls back to English.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. The first eight are the same set as [bytecoin.community](https://bytecoin.community); with the others, links to the site open its English version. Arabic, Persian and Urdu use a right-to-left layout (addresses, amounts and paths stay left-to-right). Settings → Appearance → Language, or the buttons on the start screen. "System" follows the Windows UI language and falls back to English.
 
 Translations live in `src/lang/<code>.txt` as `key = text` lines (`{0}` is a placeholder, `\n` a line break). To fix a translation without rebuilding, put `<code>.txt` into a `lang` folder next to `BCNWallet.exe`. Ukrainian and English were written by hand; the others are machine-assisted, and reviews by native speakers are welcome.
 

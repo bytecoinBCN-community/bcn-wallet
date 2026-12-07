@@ -72,7 +72,7 @@ namespace BcnWallet
             balLocked.Margin = new Thickness(0, 12, 0, 0);
             hero.Children.Add(balLocked);
             ovAddr = U.T(W.Info != null ? W.Info.FirstAddress : "", 13, "HeroMuted");
-            ovAddr.FontFamily = U.Mono; ovAddr.TextWrapping = TextWrapping.NoWrap; ovAddr.TextTrimming = TextTrimming.CharacterEllipsis;
+            ovAddr.FontFamily = U.Mono; ovAddr.FlowDirection = FlowDirection.LeftToRight; ovAddr.TextWrapping = TextWrapping.NoWrap; ovAddr.TextTrimming = TextTrimming.CharacterEllipsis;
             ovAddr.VerticalAlignment = VerticalAlignment.Center;
             var cp = new Button { Style = U.St("Small"), Width = 32, Height = 32, Padding = new Thickness(0), Content = U.Icon(U.IcCopy, 16), ToolTip = L.T("b.copy_addr") };
             cp.SetResourceReference(Control.BackgroundProperty, "HeroBtn");
@@ -95,13 +95,13 @@ namespace BcnWallet
             sync.Children.Add(U.Columns("1*", U.T(L.T("ov.sync"), 13, "Muted"), "auto", syncPct));
             syncBar = new Bar("GoodDot") { Margin = new Thickness(0, 10, 0, 0) };
             sync.Children.Add(syncBar);
-            syncText = U.T("", 12, "Muted"); syncText.FontFamily = U.Mono; syncText.Margin = new Thickness(0, 10, 0, 0);
+            syncText = U.T("", 12, "Muted"); syncText.FontFamily = U.Mono; syncText.FlowDirection = FlowDirection.LeftToRight; syncText.Margin = new Thickness(0, 10, 0, 0);
             sync.Children.Add(syncText);
             nodeSyncBox = new StackPanel { Margin = new Thickness(0, 14, 0, 0), Visibility = S.NodeMode == "local" ? Visibility.Visible : Visibility.Collapsed };
             nodeSyncBox.Children.Add(U.T(L.T("ov.node_sync"), 13, "Muted"));
             nodeBar = new Bar("Warn") { Margin = new Thickness(0, 10, 0, 0) };
             nodeSyncBox.Children.Add(nodeBar);
-            nodeSyncText = U.T("", 12, "Muted"); nodeSyncText.FontFamily = U.Mono; nodeSyncText.Margin = new Thickness(0, 10, 0, 0);
+            nodeSyncText = U.T("", 12, "Muted"); nodeSyncText.FontFamily = U.Mono; nodeSyncText.FlowDirection = FlowDirection.LeftToRight; nodeSyncText.Margin = new Thickness(0, 10, 0, 0);
             nodeSyncBox.Children.Add(nodeSyncText);
             sync.Children.Add(nodeSyncBox);
             var syncCard = U.Card(sync);
@@ -287,7 +287,7 @@ namespace BcnWallet
                 var k = U.T(r.Item1, 12, "Muted");
                 var v = new TextBox { Text = r.Item2, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent, TextWrapping = TextWrapping.Wrap, FontSize = 13 };
                 v.SetResourceReference(Control.ForegroundProperty, "Text");
-                if (r.Item3) v.FontFamily = U.Mono;
+                if (r.Item3) v.FontFamily = U.Mono; v.FlowDirection = FlowDirection.LeftToRight;
                 var line = U.V(2, k, v);
                 line.Margin = new Thickness(0, 10, 0, 0);
                 sp.Children.Add(line);
@@ -314,7 +314,7 @@ namespace BcnWallet
             WrapPanel bp;
             var sp = Dialog(L.T("proof.create"), L.T("proof.create_text"), out bp);
             var msg = U.Field("", L.T("proof.message"));
-            msg.FontFamily = FontFamily;
+            msg.FontFamily = FontFamily; msg.FlowDirection = FlowDirection;
             var ml = U.Labeled(L.T("proof.message"), msg, L.T("proof.message_hint"));
             ml.Margin = new Thickness(0, 14, 0, 0);
             sp.Children.Add(ml);
@@ -368,8 +368,8 @@ namespace BcnWallet
                 Run(() => res = W.CheckSendproof(proof), () =>
                 {
                     go.IsEnabled = true;
-                    result.Text = L.F("proof.valid", Amount.Format(J.Long(res, "amount")), J.Str(res, "address"), J.Str(res, "transaction_hash"),
-                        J.Str(res, "message").Length > 0 ? J.Str(res, "message") : "—");
+                    U.SetText(result, L.F("proof.valid", Amount.Format(J.Long(res, "amount")), J.Str(res, "address"), J.Str(res, "transaction_hash"),
+                        J.Str(res, "message").Length > 0 ? J.Str(res, "message") : "—"));
                     result.SetResourceReference(TextBlock.ForegroundProperty, "Good");
                 }, ex =>
                 {
@@ -488,7 +488,7 @@ namespace BcnWallet
         void UpdateAnon()
         {
             int a = S.Anonymity;
-            anonLabel.Text = L.F("s.anon_n", a);
+            U.SetText(anonLabel, L.F("s.anon_n", a));
             string key = a == 0 ? "s.anon_0" : a < 6 ? "s.anon_low" : a == 6 ? "s.anon_def" : "s.anon_high";
             anonHint.Text = L.T(key);
             anonHint.SetResourceReference(TextBlock.ForegroundProperty, a == 0 ? "Bad" : a < 6 ? "Warn" : "Muted");
@@ -504,7 +504,7 @@ namespace BcnWallet
         {
             if (sendAvail == null || s == null) return;
             sendAvail.Text = Amount.Format(s.Spendable) + " BCN";
-            sendFeeHint.Text = L.F("s.fee_hint", FeePerByte(s));
+            U.SetText(sendFeeHint, L.F("s.fee_hint", FeePerByte(s)));
         }
 
         void PickContact()
@@ -516,7 +516,7 @@ namespace BcnWallet
             foreach (var c in S.Contacts.OrderBy(x => x.Name))
             {
                 var cc = c;
-                var addr = U.T(Short(c.Address), 12, "Muted"); addr.FontFamily = U.Mono;
+                var addr = U.T(Short(c.Address), 12, "Muted"); addr.FontFamily = U.Mono; addr.FlowDirection = FlowDirection.LeftToRight;
                 var b = new Button { Style = U.St("Row"), Padding = new Thickness(10, 8, 10, 8), Content = U.V(2, U.T(c.Name, 14, "Text", true), addr) };
                 b.Click += (a, e) => { sendAddr.Text = cc.Address; sendPid.Text = cc.PaymentId ?? ""; CloseModal(); };
                 list.Children.Add(b);
@@ -578,7 +578,7 @@ namespace BcnWallet
             foreach (var r in rows)
             {
                 var v = U.T(r.Item2, r.Item1 == L.T("s.total") ? 18 : 13, "Text", r.Item1 == L.T("s.total"));
-                if (r.Item3) v.FontFamily = U.Mono;
+                if (r.Item3) v.FontFamily = U.Mono; v.FlowDirection = FlowDirection.LeftToRight;
                 var line = U.V(2, U.T(r.Item1, 12, "Muted"), v);
                 line.Margin = new Thickness(0, 12, 0, 0);
                 sp.Children.Add(line);
@@ -606,7 +606,7 @@ namespace BcnWallet
         {
             WrapPanel bp;
             var sp = Dialog(L.T("s.sent"), L.T("s.sent_text"), out bp);
-            var h = new TextBox { Text = hash, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent, TextWrapping = TextWrapping.Wrap, FontFamily = U.Mono, Margin = new Thickness(0, 12, 0, 0) };
+            var h = new TextBox { Text = hash, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent, TextWrapping = TextWrapping.Wrap, FlowDirection = FlowDirection.LeftToRight, FontFamily = U.Mono, Margin = new Thickness(0, 12, 0, 0) };
             h.SetResourceReference(Control.ForegroundProperty, "Text");
             sp.Children.Add(h);
             if (ContactName(addr) == null)
@@ -644,7 +644,7 @@ namespace BcnWallet
             rcvLabel = U.T(L.T("r.main"), 13, "Muted");
             left.Children.Add(rcvLabel);
             rcvAddr = U.T("", 15, "Text", true);
-            rcvAddr.FontFamily = U.Mono;
+            rcvAddr.FontFamily = U.Mono; rcvAddr.FlowDirection = FlowDirection.LeftToRight;
             rcvAddr.Margin = new Thickness(0, 8, 0, 0);
             left.Children.Add(rcvAddr);
             var copy = U.Btn(L.T("b.copy_addr"), "Primary", (a, b) => { Copy(rcvCurrent); Toast(L.T("toast.copied")); }, U.IcCopy);
@@ -660,7 +660,7 @@ namespace BcnWallet
             note.Margin = new Thickness(0, 18, 0, 0);
             left.Children.Add(note);
 
-            qrImage = new Image { Width = 220, Height = 220, Stretch = Stretch.Uniform };
+            qrImage = new Image { Width = 220, Height = 220, Stretch = Stretch.Uniform, FlowDirection = FlowDirection.LeftToRight };   // never mirrored, or phones cannot read it
             RenderOptions.SetBitmapScalingMode(qrImage, BitmapScalingMode.NearestNeighbor);
             var qrBox = new Border { CornerRadius = new CornerRadius(8), Background = Brushes.White, Padding = new Thickness(8), Child = qrImage, HorizontalAlignment = HorizontalAlignment.Center };
             var row = U.Columns("1.5*", U.Card(left), 16, null, "auto", U.Card(qrBox));
@@ -701,7 +701,7 @@ namespace BcnWallet
                 {
                     var addr = t.Item1;
                     var label = t.Item2.Length > 0 ? t.Item2 : (i == 0 ? L.T("r.main") : L.F("r.n", i + 1));
-                    var at = U.T(addr, 12, "Muted"); at.FontFamily = U.Mono; at.TextTrimming = TextTrimming.CharacterEllipsis; at.TextWrapping = TextWrapping.NoWrap;
+                    var at = U.T(addr, 12, "Muted"); at.FontFamily = U.Mono; at.FlowDirection = FlowDirection.LeftToRight; at.TextTrimming = TextTrimming.CharacterEllipsis; at.TextWrapping = TextWrapping.NoWrap;
                     var b = new Button { Style = U.St("Row"), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(-10, 2, -10, 0), Content = U.V(2, U.T(label, 14, "Text", true), at) };
                     var lab = label;
                     b.Click += (a, e) => { rcvCurrent = addr; rcvAddr.Text = addr; rcvLabel.Text = lab; UpdateQr(); };
@@ -716,7 +716,7 @@ namespace BcnWallet
             WrapPanel bp;
             var sp = Dialog(L.T("r.new"), L.T("r.new_text"), out bp);
             var name = U.Field("", L.T("r.label"));
-            name.FontFamily = FontFamily;
+            name.FontFamily = FontFamily; name.FlowDirection = FlowDirection;
             var nl = U.Labeled(L.T("r.label"), name);
             nl.Margin = new Thickness(0, 14, 0, 0);
             sp.Children.Add(nl);
