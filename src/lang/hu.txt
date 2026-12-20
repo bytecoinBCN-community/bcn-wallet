@@ -55,10 +55,10 @@ start.open_btn = Megnyitás
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = hordozható
 
-node.missing = A tárcához a hivatalos Bytecoin kiadás walletd és bytecoind {0} programja kell ({1} MB).
+node.missing = A tárcához a Bytecoin közösségi kiadás walletd és bytecoind {0} programja kell ({1} MB).
 node.download = Letöltés
 node.title = A walletd és a bytecoind letöltése
-node.text = A hivatalos Bytecoin {0} programok (bcndev, LGPL-3.0) letöltődnek a GitHubról, {1} MB:\n{2}\n\nCsak akkor települnek, ha az archívum SHA-256 értéke egyezik:\n{3}
+node.text = A Bytecoin {0} programok (a bcndev 3.5.1 kódján alapuló közösségi kiadás, LGPL-3.0) letöltődnek a GitHubról, {1} MB:\n{2}\n\nCsak akkor települnek, ha az archívum SHA-256 értéke egyezik:\n{3}
 node.failed = A walletd és a bytecoind telepítése nem sikerült.
 node.bad_hash = A letöltött archívum nem a várt (SHA-256 {1}, várt {0}). Semmi sem települt.
 
@@ -284,7 +284,7 @@ set.view_only_text = Olyan másolat, amely látja a bejövő és kimenő tranzak
 set.view_only_done = Mentve: {0}
 set.open_folder = A tárca mappájának megnyitása
 set.about = Névjegy
-set.about_text = BCN Wallet {0} · walletd és bytecoind {1} (bcndev, LGPL-3.0)\nAdatok: {2}
+set.about_text = BCN Wallet {0} · walletd és bytecoind {1} (közösségi kiadás, LGPL-3.0)\nAdatok: {2}
 set.portable_on = Hordozható mód: minden a program melletti data mappában van.
 set.portable_off = Telepített mód. Hordozható másolathoz hozzon létre egy data mappát a BCNWallet.exe mellett.
 set.open_data = Az adatmappa megnyitása

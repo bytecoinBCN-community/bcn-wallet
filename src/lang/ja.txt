@@ -55,10 +55,10 @@ start.open_btn = 開く
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = ポータブル
 
-node.missing = ウォレットには Bytecoin 公式リリースの walletd と bytecoind {0} が必要です（{1} MB）。
+node.missing = ウォレットには Bytecoin コミュニティ版の walletd と bytecoind {0} が必要です（{1} MB）。
 node.download = ダウンロード
 node.title = walletd と bytecoind をダウンロード
-node.text = Bytecoin {0} の公式プログラム（bcndev、LGPL-3.0）を GitHub からダウンロードします（{1} MB）:\n{2}\n\nアーカイブの SHA-256 が一致した場合のみインストールされます:\n{3}
+node.text = Bytecoin {0} のプログラム（bcndev 3.5.1 をもとにしたコミュニティ版、LGPL-3.0）を GitHub からダウンロードします（{1} MB）:\n{2}\n\nアーカイブの SHA-256 が一致した場合のみインストールされます:\n{3}
 node.failed = walletd と bytecoind をインストールできませんでした。
 node.bad_hash = ダウンロードしたアーカイブが想定と違います（SHA-256 {1}、想定 {0}）。何もインストールしていません。
 
@@ -284,7 +284,7 @@ set.view_only_text = 入出金の取引は見えますが、送金はできな�
 set.view_only_done = 保存しました: {0}
 set.open_folder = ウォレットのフォルダーを開く
 set.about = このアプリについて
-set.about_text = BCN Wallet {0} · walletd と bytecoind {1}（bcndev、LGPL-3.0）\nデータ: {2}
+set.about_text = BCN Wallet {0} · walletd と bytecoind {1}（コミュニティ版、LGPL-3.0）\nデータ: {2}
 set.portable_on = ポータブルモード: すべてプログラムの隣の data フォルダーに保存されます。
 set.portable_off = インストールモードです。ポータブル版にするには BCNWallet.exe の隣に data フォルダーを作成してください。
 set.open_data = データフォルダーを開く

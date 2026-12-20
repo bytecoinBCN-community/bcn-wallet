@@ -55,10 +55,10 @@ start.open_btn = فتح
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = محمول
 
-node.missing = تحتاج المحفظة إلى walletd وbytecoind {0} من إصدار Bytecoin الرسمي ({1} ميغابايت).
+node.missing = تحتاج المحفظة إلى walletd وbytecoind {0} من إصدار مجتمع Bytecoin ({1} ميغابايت).
 node.download = تنزيل
 node.title = تنزيل walletd وbytecoind
-node.text = ستُنزَّل برامج Bytecoin {0} الرسمية (bcndev، LGPL-3.0) من GitHub، بحجم {1} ميغابايت:\n{2}\n\nلا تُثبَّت إلا إذا تطابق SHA-256 للأرشيف:\n{3}
+node.text = ستُنزَّل برامج Bytecoin {0} (إصدار المجتمع المبني على شيفرة bcndev 3.5.1، LGPL-3.0) من GitHub، بحجم {1} ميغابايت:\n{2}\n\nلا تُثبَّت إلا إذا تطابق SHA-256 للأرشيف:\n{3}
 node.failed = تعذّر تثبيت walletd وbytecoind.
 node.bad_hash = الأرشيف المنزَّل ليس المتوقع (SHA-256 {1}، المتوقع {0}). لم يُثبَّت شيء.
 
@@ -284,7 +284,7 @@ set.view_only_text = نسخة ترى المعاملات الواردة والص�
 set.view_only_done = حُفظ: {0}
 set.open_folder = فتح مجلد المحفظة
 set.about = حول
-set.about_text = BCN Wallet {0} · walletd وbytecoind {1} (bcndev، LGPL-3.0)\nالبيانات: {2}
+set.about_text = BCN Wallet {0} · walletd وbytecoind {1} (إصدار المجتمع، LGPL-3.0)\nالبيانات: {2}
 set.portable_on = الوضع المحمول: يُحفظ كل شيء في مجلد data بجوار البرنامج.
 set.portable_off = الوضع المثبَّت. لنسخة محمولة، أنشئ مجلد data بجوار BCNWallet.exe.
 set.open_data = فتح مجلد البيانات

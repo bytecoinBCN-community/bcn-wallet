@@ -55,10 +55,10 @@ start.open_btn = 열기
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = 포터블
 
-node.missing = 지갑에는 Bytecoin 공식 릴리스의 walletd와 bytecoind {0}이(가) 필요합니다({1} MB).
+node.missing = 지갑에는 Bytecoin 커뮤니티 빌드의 walletd와 bytecoind {0}이(가) 필요합니다({1} MB).
 node.download = 내려받기
 node.title = walletd와 bytecoind 내려받기
-node.text = 공식 Bytecoin {0} 프로그램(bcndev, LGPL-3.0)을 GitHub에서 내려받습니다, {1} MB:\n{2}\n\n압축 파일의 SHA-256이 일치할 때만 설치됩니다:\n{3}
+node.text = Bytecoin {0} 프로그램(bcndev 3.5.1 기반 커뮤니티 빌드, LGPL-3.0)을 GitHub에서 내려받습니다, {1} MB:\n{2}\n\n압축 파일의 SHA-256이 일치할 때만 설치됩니다:\n{3}
 node.failed = walletd와 bytecoind를 설치하지 못했습니다.
 node.bad_hash = 내려받은 압축 파일이 예상한 것과 다릅니다(SHA-256 {1}, 예상 {0}). 아무것도 설치하지 않았습니다.
 
@@ -284,7 +284,7 @@ set.view_only_text = 받은 거래와 보낸 거래는 보이지만 돈을 쓸 �
 set.view_only_done = 저장했습니다: {0}
 set.open_folder = 지갑 폴더 열기
 set.about = 정보
-set.about_text = BCN Wallet {0} · walletd 및 bytecoind {1} (bcndev, LGPL-3.0)\n데이터: {2}
+set.about_text = BCN Wallet {0} · walletd 및 bytecoind {1} (커뮤니티 빌드, LGPL-3.0)\n데이터: {2}
 set.portable_on = 포터블 모드: 모든 것이 프로그램 옆의 data 폴더에 저장됩니다.
 set.portable_off = 설치 모드입니다. 포터블 사본을 만들려면 BCNWallet.exe 옆에 data 폴더를 만드세요.
 set.open_data = 데이터 폴더 열기

@@ -13,16 +13,20 @@ using System.Threading;
 
 namespace BcnWallet
 {
-    // walletd.exe and bytecoind.exe from the official bcndev release (LGPL-3.0, github.com/bcndev/bytecoin).
+    // walletd.exe and bytecoind.exe: the community build of bytecoin 3.5.1 (bcndev code plus the community patches,
+    // LGPL-3.0, same consensus rules, same files and databases as the official 3.5.1).
+    // TODO before publishing: ZipUrl and SourceUrl must exist (the v3.5.1-p5 release with its source).
     // They live in "node\" next to BCNWallet.exe. If they are missing, the wallet downloads the release archive
-    // and installs it only when its SHA-256 matches the value pinned below.
+    // and installs it only when the SHA-256 of the archive and of both programs match the values pinned below.
     public static class NodeFiles
     {
-        public const string Version = "3.5.1";
-        public const string ZipUrl = "https://github.com/bcndev/bytecoin/releases/download/v3.5.1/bytecoin-daemons-3.5.1-win64.zip";
-        public const string ZipSha256 = "daa6a8a3b5c3aec7abc05a1f001abe1c0afd2d540ae7cb8fe9dc6dfdb72aec96";
-        public const long ZipSize = 25601161;
-        public const string SourceUrl = "https://github.com/bcndev/bytecoin/releases/tag/v3.5.1";
+        public const string Version = "3.5.1-p5";
+        public const string ZipUrl = "https://github.com/bytecoinBCN-community/bytecoin/releases/download/v3.5.1-p5/bytecoin-3.5.1-p5-win64.zip";
+        public const string ZipSha256 = "f8e6e61ff1d2a93d6f9e27c4d1837fbd357eb79f167c3f133ae395b096b0e14d";
+        public const string WalletdSha256 = "0819717e29f8c4e2000bcaf61e4a2864a4a5fb78f29e5b447fd299a492fe06a4";
+        public const string BytecoindSha256 = "81cd0564542a0614e12823ca8aff4b8ef871529e89c4a05b1b4dd293590eaf4e";
+        public const long ZipSize = 11075907;
+        public const string SourceUrl = "https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5";
 
         static string dir;
         public static string Dir
@@ -81,26 +85,34 @@ namespace BcnWallet
                         if (pct != last) { last = pct; progress(pct); }
                     }
                 }
-                string hash;
-                using (var f = File.OpenRead(tmp))
-                using (var sha = SHA256.Create()) hash = BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
-                if (hash != ZipSha256) throw new Exception(L.F("node.bad_hash", ZipSha256, hash));
+                CheckHash(tmp, ZipSha256);
                 Directory.CreateDirectory(Dir);
-                int found = 0;
-                using (var zip = ZipFile.OpenRead(tmp))
-                    foreach (var e in zip.Entries)
+                var targets = new[] { Walletd, Bytecoind };
+                var hashes = new[] { WalletdSha256, BytecoindSha256 };
+                try
+                {
+                    // both programs are checked before either of the installed ones is replaced
+                    using (var zip = ZipFile.OpenRead(tmp))
+                        for (int i = 0; i < targets.Length; i++)
+                        {
+                            ZipArchiveEntry found = null;
+                            foreach (var e in zip.Entries) if (e.Name == Path.GetFileName(targets[i])) found = e;
+                            if (found == null) throw new Exception("walletd.exe / bytecoind.exe not found in the archive");
+                            found.ExtractToFile(targets[i] + ".part", true);
+                            CheckHash(targets[i] + ".part", hashes[i]);
+                        }
+                    foreach (var t in targets)
                     {
-                        if (e.Name != "walletd.exe" && e.Name != "bytecoind.exe") continue;
-                        var target = Path.Combine(Dir, e.Name);
-                        var part = target + ".part";
-                        e.ExtractToFile(part, true);
-                        if (File.Exists(target)) File.Delete(target);
-                        File.Move(part, target);
-                        found++;
+                        if (File.Exists(t)) File.Delete(t);
+                        File.Move(t + ".part", t);
                     }
-                if (found < 2) throw new Exception("walletd.exe / bytecoind.exe not found in the archive");
+                }
+                finally
+                {
+                    foreach (var t in targets) try { File.Delete(t + ".part"); } catch { }
+                }
                 File.WriteAllText(Path.Combine(Dir, "README.txt"),
-                    "walletd.exe and bytecoind.exe " + Version + " from the official Bytecoin release (bcndev), unchanged.\r\n" +
+                    "walletd.exe and bytecoind.exe " + Version + ": community build of Bytecoin 3.5.1 (bcndev code plus the community patches, same consensus rules).\r\n" +
                     "Source and licence (LGPL-3.0): " + SourceUrl + "\r\n" +
                     "Archive SHA-256: " + ZipSha256 + "\r\n", Encoding.UTF8);
                 progress(100);
@@ -109,6 +121,14 @@ namespace BcnWallet
             {
                 try { File.Delete(tmp); } catch { }
             }
+        }
+
+        static void CheckHash(string file, string expected)
+        {
+            string hash;
+            using (var f = File.OpenRead(file))
+            using (var sha = SHA256.Create()) hash = BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant();
+            if (hash != expected) throw new Exception(L.F("node.bad_hash", expected, hash));
         }
 
         public static int FreePort()

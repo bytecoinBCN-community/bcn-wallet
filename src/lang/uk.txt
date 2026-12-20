@@ -55,10 +55,10 @@ start.open_btn = Відкрити
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = портативна версія
 
-node.missing = Гаманцю потрібні walletd і bytecoind {0} з офіційного релізу Bytecoin ({1} МБ).
+node.missing = Гаманцю потрібні walletd і bytecoind {0} зі збірки спільноти Bytecoin ({1} МБ).
 node.download = Завантажити
 node.title = Завантажити walletd і bytecoind
-node.text = Офіційні програми Bytecoin {0} (bcndev, LGPL-3.0) буде завантажено з GitHub, {1} МБ:\n{2}\n\nВони встановлюються, лише якщо SHA-256 архіву збігається:\n{3}
+node.text = Програми Bytecoin {0} (збірка спільноти на основі bcndev 3.5.1, LGPL-3.0) буде завантажено з GitHub, {1} МБ:\n{2}\n\nВони встановлюються, лише якщо SHA-256 архіву збігається:\n{3}
 node.failed = Не вдалося встановити walletd і bytecoind.
 node.bad_hash = Завантажено не той архів (SHA-256 {1}, очікувався {0}). Нічого не встановлено.
 
@@ -284,7 +284,7 @@ set.view_only_text = Копія бачить вхідні й вихідні тр
 set.view_only_done = Збережено: {0}
 set.open_folder = Відкрити папку гаманця
 set.about = Про програму
-set.about_text = BCN Wallet {0} · walletd і bytecoind {1} (bcndev, LGPL-3.0)\nДані: {2}
+set.about_text = BCN Wallet {0} · walletd і bytecoind {1} (збірка спільноти, LGPL-3.0)\nДані: {2}
 set.portable_on = Портативний режим: усе зберігається в папці data поруч із програмою.
 set.portable_off = Встановлений режим. Для портативної копії створіть папку data поруч із BCNWallet.exe.
 set.open_data = Відкрити папку даних

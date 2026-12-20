@@ -15,7 +15,7 @@ Tại [bytecoin.community](https://bytecoin.community/#downloads):
 - `BCNWallet-<phiên bản>-setup.exe`: chỉ cài cho người dùng của bạn (không cần quyền quản trị) vào `%LOCALAPPDATA%\Programs\BCN Wallet`, thêm lối tắt trong menu Start và trên màn hình, và một mục trong Cài đặt → Ứng dụng để gỡ cài đặt. Ví và cài đặt được giữ trong `%APPDATA%\BCN Wallet`; cài đặt, cập nhật và gỡ bỏ đều không đụng đến chúng.
 - `BCNWallet-<phiên bản>-win-portable.zip`: giải nén ở bất kỳ đâu, kể cả USB, rồi chạy `BCNWallet.exe`. Mọi thứ (cài đặt, tệp ví, bộ nhớ đệm và blockchain ở chế độ nút đầy đủ) nằm trong thư mục `data` cạnh chương trình. **Thư mục đó chứa các ví của bạn:** bạn sẽ mất chúng nếu xóa hoặc thay thư mục, giải nén bản cập nhật đè lên, hoặc chạy chương trình thẳng từ tệp zip. Hãy ghi lại 24 từ trước, đừng để thư mục trong Downloads, thư mục tạm hay thư mục đồng bộ đám mây, và sao lưu nó khi ví đã đóng.
 
-Cả hai đều có `walletd.exe` và `bytecoind.exe` 3.5.1 từ [bản phát hành chính thức của Bytecoin](https://github.com/bcndev/bytecoin/releases/tag/v3.5.1), không sửa đổi. `SHA256SUMS` liệt kê tổng kiểm tra của cả hai tệp. Không cần cài thêm gì: .NET Framework 4.8 có sẵn trong Windows 10 và 11.
+Cả hai đều có `walletd.exe` và `bytecoind.exe` từ [bản dựng cộng đồng 3.5.1-p5](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5): mã bcndev 3.5.1 cùng các bản vá của cộng đồng, giữ nguyên quy tắc đồng thuận, tệp ví và cơ sở dữ liệu. `SHA256SUMS` liệt kê tổng kiểm tra của cả hai tệp. Không cần cài thêm gì: .NET Framework 4.8 có sẵn trong Windows 10 và 11.
 
 ## Hai cách kết nối
 
@@ -62,7 +62,7 @@ Chế độ nút đầy đủ cần một *thư mục dữ liệu* của bytecoi
 - walletd chỉ lắng nghe trên `127.0.0.1`, ở một cổng trống ngẫu nhiên, với mật khẩu HTTP ngẫu nhiên mới mỗi lần khởi động.
 - walletd và bytecoind chạy trong một Job Object: nếu ví đóng hoặc gặp sự cố, chúng dừng theo.
 - Giao diện không bao giờ gửi khóa của bạn đi đâu cả. Ở chế độ không có blockchain, nút từ xa nhận các yêu cầu giống như từ bất kỳ ví Bytecoin nào; quyền riêng tư giao dịch (chữ ký vòng, địa chỉ dùng một lần) do chính Bytecoin đảm bảo.
-- Khi thiếu walletd/bytecoind (bản dựng từ mã nguồn), ví đề nghị tải gói chính thức và chỉ cài đặt nếu SHA-256 khớp với giá trị cố định trong mã.
+- Khi thiếu walletd/bytecoind (bản dựng từ mã nguồn), ví đề nghị tải gói của bản cộng đồng (3.5.1-p5) và chỉ cài đặt nếu SHA-256 của gói và của cả hai chương trình khớp với các giá trị cố định trong mã.
 
 **Hãy ghi 24 từ ra giấy.** Mật khẩu bảo vệ tệp; các từ chính là tiền.
 
@@ -93,7 +93,7 @@ Mã nguồn là C# 5 cho trình biên dịch có sẵn trong .NET Framework (`cs
 
 - `src/App.cs`: khởi động, một phiên bản duy nhất, UTF-8 cho đầu vào chuẩn của các dịch vụ nền, giao diện và ngôn ngữ.
 - `src/Wallet.cs`: khởi động và dừng walletd/bytecoind, các lệnh JSON-RPC (`get_status`, `get_balance`, `get_transfers`, `create_transaction`, `send_transaction`, `get_wallet_records`, `create_addresses`), xuất, đổi mật khẩu.
-- `src/Node.cs`: tiến trình dịch vụ nền, Job Object, tải các tệp nhị phân chính thức có kiểm tra SHA-256.
+- `src/Node.cs`: tiến trình dịch vụ nền, Job Object, tải gói lõi có kiểm tra SHA-256.
 - `src/Rpc.cs`: máy khách JSON-RPC, định dạng và đọc số tiền BCN.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs`: cửa sổ, màn hình khởi động, Tổng quan, Gửi, Nhận, Lịch sử, Sổ địa chỉ, Cộng đồng, Cài đặt.
 - `src/Qr.cs`: bộ mã hóa mã QR.
@@ -107,4 +107,4 @@ Các luồng xử lý (cách khởi động walletd, cách chuyển dữ liệu 
 
 ## Giấy phép
 
-BCN Wallet được cấp phép theo [GNU LGPL v3.0](LICENSE) (bổ sung cho [GNU GPL v3.0](COPYING)). `walletd.exe` và `bytecoind.exe` © các nhà phát triển Bytecoin, LGPL-3.0, mã nguồn tại <https://github.com/bcndev/bytecoin>.
+BCN Wallet được cấp phép theo [GNU LGPL v3.0](LICENSE) (bổ sung cho [GNU GPL v3.0](COPYING)). `walletd.exe` và `bytecoind.exe` © các nhà phát triển Bytecoin, LGPL-3.0, mã gốc tại <https://github.com/bcndev/bytecoin>, mã đã vá tại [trang phát hành](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5).

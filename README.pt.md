@@ -15,7 +15,7 @@ Em [bytecoin.community](https://bytecoin.community/#downloads):
 - `BCNWallet-<versão>-setup.exe`: instala só para o seu usuário (sem direitos de administrador) em `%LOCALAPPDATA%\Programs\BCN Wallet`, cria atalhos no menu Iniciar e na área de trabalho e uma entrada em Configurações → Aplicativos para desinstalar. Carteiras e configurações ficam em `%APPDATA%\BCN Wallet`; instalar, atualizar e desinstalar nunca mexem nelas.
 - `BCNWallet-<versão>-win-portable.zip`: descompacte em qualquer lugar, até num pendrive, e rode `BCNWallet.exe`. Tudo (configurações, arquivos da carteira, cache e, no modo nó completo, a blockchain) fica na pasta `data` ao lado do programa. **Essa pasta guarda as suas carteiras:** elas se perdem se você apagar ou substituir a pasta, descompactar uma atualização por cima ou abrir o programa direto do zip. Anote antes as 24 palavras, não mantenha a pasta em Downloads, em pastas temporárias nem em pastas sincronizadas com a nuvem, e faça cópia dela com a carteira fechada.
 
-Ambos trazem `walletd.exe` e `bytecoind.exe` 3.5.1 da [versão oficial do Bytecoin](https://github.com/bcndev/bytecoin/releases/tag/v3.5.1), sem alterações. `SHA256SUMS` lista as somas de verificação dos dois arquivos. Não é preciso instalar mais nada: o .NET Framework 4.8 já vem no Windows 10 e 11.
+Ambos trazem `walletd.exe` e `bytecoind.exe` da [versão da comunidade 3.5.1-p5](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5): o código do bcndev 3.5.1 mais os patches da comunidade, com as mesmas regras de consenso, arquivos de carteira e bancos de dados. `SHA256SUMS` lista as somas de verificação dos dois arquivos. Não é preciso instalar mais nada: o .NET Framework 4.8 já vem no Windows 10 e 11.
 
 ## Duas formas de conectar
 
@@ -62,7 +62,7 @@ O modo nó completo precisa de uma *pasta de dados* do bytecoind, a que contém 
 - O walletd escuta só em `127.0.0.1`, numa porta livre aleatória, com uma nova senha HTTP aleatória a cada início.
 - O walletd e o bytecoind rodam dentro de um Job Object: se a carteira fechar ou travar, eles param junto.
 - A interface nunca envia as suas chaves a lugar algum. No modo sem blockchain, o nó remoto recebe as mesmas requisições que de qualquer carteira Bytecoin; a privacidade das transações (assinaturas em anel, endereços de uso único) é garantida pelo próprio Bytecoin.
-- Se faltarem walletd ou bytecoind (compilações a partir do código-fonte), a carteira oferece baixar o arquivo oficial e só o instala se o SHA-256 bater com o valor fixado no código.
+- Se faltarem walletd ou bytecoind (compilações a partir do código-fonte), a carteira oferece baixar o arquivo da versão da comunidade (3.5.1-p5) e só o instala se o SHA-256 do arquivo e dos dois programas baterem com os valores fixados no código.
 
 **Guarde as 24 palavras no papel.** A senha protege o arquivo; as palavras são o dinheiro.
 
@@ -93,7 +93,7 @@ O código é C# 5 para o compilador que vem com o .NET Framework (`csc.exe`), WP
 
 - `src/App.cs`: inicialização, instância única, UTF-8 na entrada padrão dos daemons, tema e idioma.
 - `src/Wallet.cs`: início e parada de walletd/bytecoind, chamadas JSON-RPC (`get_status`, `get_balance`, `get_transfers`, `create_transaction`, `send_transaction`, `get_wallet_records`, `create_addresses`), exportação, troca de senha.
-- `src/Node.cs`: processos dos daemons, Job Object, download dos binários oficiais com verificação SHA-256.
+- `src/Node.cs`: processos dos daemons, Job Object, download do arquivo do núcleo com verificação SHA-256.
 - `src/Rpc.cs`: cliente JSON-RPC, formatação e leitura de valores em BCN.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs`: janela, tela inicial, Visão geral, Enviar, Receber, Histórico, Catálogo, Comunidade, Configurações.
 - `src/Qr.cs`: codificador de QR code.
@@ -107,4 +107,4 @@ Os fluxos (como o walletd é iniciado, como os segredos são passados, quais mé
 
 ## Licença
 
-O BCN Wallet é licenciado sob a [GNU LGPL v3.0](LICENSE) (que complementa a [GNU GPL v3.0](COPYING)). `walletd.exe` e `bytecoind.exe` são © os desenvolvedores do Bytecoin, LGPL-3.0, código-fonte em <https://github.com/bcndev/bytecoin>.
+O BCN Wallet é licenciado sob a [GNU LGPL v3.0](LICENSE) (que complementa a [GNU GPL v3.0](COPYING)). `walletd.exe` e `bytecoind.exe` são © os desenvolvedores do Bytecoin, LGPL-3.0, código original em <https://github.com/bcndev/bytecoin>, código com os patches na [página da versão](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5).

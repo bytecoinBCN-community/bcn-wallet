@@ -11,21 +11,22 @@ using System.Windows.Markup;
 [assembly: AssemblyDescription("Desktop wallet for Bytecoin (BCN): light mode via a remote node or a full node with the blockchain")]
 [assembly: AssemblyCompany("Bytecoin Community")]
 [assembly: AssemblyCopyright("Bytecoin Community, LGPL-3.0")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
-[assembly: AssemblyInformationalVersion("1.2.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("1.3.0")]
 
 namespace BcnWallet
 {
     public static class App
     {
-        public const string Version = "1.2.0";
+        public const string Version = "1.3.0";
         public const string SiteUrl = "https://bytecoin.community";
         public const string RepoUrl = "https://github.com/bytecoinBCN-community/bcn-wallet";
         public const string ExplorerUrl = "https://explorer.bytecoin.community";
         public const string WebWalletUrl = "https://web.bytecoin.community";
         public const string PoolUrl = "https://pool.bytecoin.community";
         public const string MinerUrl = "https://github.com/bytecoinBCN-community/bcn-miner/releases/latest";
+        public const string P2PUrl = "https://github.com/bytecoinBCN-community/bcn-p2p/releases/latest";
         public const string TelegramUrl = "https://t.me/bytecoin_chat";
         public const string GithubUrl = "https://github.com/bytecoinBCN-community";
         public const string BcndevUrl = "https://github.com/bcndev/bytecoin";

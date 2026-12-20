@@ -15,7 +15,7 @@ From [bytecoin.community](https://bytecoin.community/#downloads):
 - `BCNWallet-<version>-setup.exe` — installs for your user only (no administrator rights) into `%LOCALAPPDATA%\Programs\BCN Wallet`, adds Start menu and desktop shortcuts and an entry in Settings → Apps for uninstalling. Wallets and settings are kept in `%APPDATA%\BCN Wallet`; install, update and uninstall never touch them.
 - `BCNWallet-<version>-win-portable.zip` — unpack anywhere, a USB stick included, and run `BCNWallet.exe`. Everything (settings, wallet files, cache, and the blockchain in full-node mode) stays in the `data` folder next to it. **That folder holds your wallets:** deleting or replacing it, unpacking an update on top of it, or starting the program straight from the zip loses them. Write down the 24 words first, keep the folder out of Downloads, temporary and cloud-synced folders, and back it up while the wallet is closed.
 
-Both contain `walletd.exe` and `bytecoind.exe` 3.5.1 from the [official Bytecoin release](https://github.com/bcndev/bytecoin/releases/tag/v3.5.1), unchanged. `SHA256SUMS` lists the checksums of both files. Nothing else has to be installed: .NET Framework 4.8 ships with Windows 10 and 11.
+Both contain `walletd.exe` and `bytecoind.exe` from the [community build 3.5.1-p5](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5): the bcndev 3.5.1 code plus the community patches, with the same consensus rules, wallet files and databases. `SHA256SUMS` lists the checksums of both files. Nothing else has to be installed: .NET Framework 4.8 ships with Windows 10 and 11.
 
 ## Two ways to connect
 
@@ -78,7 +78,7 @@ The file follows the Amethyst Web Wallet format (`docs/amwbackup-format.md` in i
 - **Allow BCN P2P** is off by default and asks for the wallet password to turn on. While it is on and a wallet is open, walletd's address, HTTP password and process id are written to `%LOCALAPPDATA%\BCN Wallet\p2p-link.json` (access for the current Windows user only, no inherited rights); BCN P2P reads it and can then send from the wallet without asking here. The file is deleted when the wallet closes or the switch is turned off. Any program running under the same Windows account could read it, so turn it on only while trading.
 - walletd and bytecoind run in a Job Object: if the wallet closes or crashes, they stop with it.
 - The GUI never sends your keys anywhere. In mode without the blockchain the remote node gets the same requests as from any Bytecoin wallet; transaction privacy (ring signatures, one-time addresses) is provided by Bytecoin itself.
-- When walletd/bytecoind are missing (builds from source), the wallet offers to download the official archive and installs it only if its SHA-256 matches the value pinned in the code.
+- When walletd/bytecoind are missing (builds from source), the wallet offers to download the community build archive (3.5.1-p5) and installs it only if the SHA-256 of the archive and of both programs match the values pinned in the code.
 
 **Back up the 24 words on paper.** The password protects the file; the words are the money.
 
@@ -109,7 +109,7 @@ The code is C# 5 for the compiler that ships with .NET Framework (`csc.exe`), WP
 
 - `src/App.cs` — startup, single instance, UTF-8 for the daemons' stdin, theme and language.
 - `src/Wallet.cs` — walletd/bytecoind start and stop, JSON-RPC calls (`get_status`, `get_balance`, `get_transfers`, `create_transaction`, `send_transaction`, `get_wallet_records`, `create_addresses`), export, password change.
-- `src/Node.cs` — daemon processes, Job Object, download of the official binaries with SHA-256 check.
+- `src/Node.cs` — daemon processes, Job Object, download of the core archive with SHA-256 check.
 - `src/Rpc.cs` — JSON-RPC client, BCN amount formatting and parsing.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs` — window, start screen, Overview, Send, Receive, History, Address book, Community, Settings.
 - `src/Qr.cs` — QR code encoder.
@@ -123,4 +123,4 @@ The flows (how walletd is started, how secrets are passed, which RPC methods are
 
 ## License
 
-BCN Wallet is licensed under the [GNU LGPL v3.0](LICENSE) (which supplements the [GNU GPL v3.0](COPYING)). `walletd.exe` and `bytecoind.exe` are © The Bytecoin developers, LGPL-3.0, source at <https://github.com/bcndev/bytecoin>.
+BCN Wallet is licensed under the [GNU LGPL v3.0](LICENSE) (which supplements the [GNU GPL v3.0](COPYING)). `walletd.exe` and `bytecoind.exe` are © The Bytecoin developers, LGPL-3.0, original source at <https://github.com/bcndev/bytecoin>, the patched source on the [release page](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5).

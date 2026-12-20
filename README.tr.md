@@ -15,7 +15,7 @@ Bu, Bytecoin topluluğunun bağımsız bir projesidir; Bytecoin kurucuları ve b
 - `BCNWallet-<sürüm>-setup.exe`: yalnızca sizin kullanıcınız için (yönetici hakkı olmadan) `%LOCALAPPDATA%\Programs\BCN Wallet` klasörüne kurulur, Başlat menüsüne ve masaüstüne kısayol, kaldırmak için de Ayarlar → Uygulamalar'a bir kayıt ekler. Cüzdanlar ve ayarlar `%APPDATA%\BCN Wallet` içinde tutulur; kurulum, güncelleme ve kaldırma onlara hiç dokunmaz.
 - `BCNWallet-<sürüm>-win-portable.zip`: istediğiniz yere, bir USB belleğe bile açın ve `BCNWallet.exe`'yi çalıştırın. Her şey (ayarlar, cüzdan dosyaları, önbellek ve tam düğüm modunda blok zinciri) programın yanındaki `data` klasöründe kalır. **Bu klasörde cüzdanlarınız var:** klasörü siler ya da değiştirirseniz, bir güncellemeyi üzerine açarsanız veya programı doğrudan zip'ten başlatırsanız onları kaybedersiniz. Önce 24 kelimeyi yazın, klasörü İndirilenler'de, geçici klasörlerde ve buluta eşitlenen klasörlerde tutmayın, cüzdan kapalıyken yedekleyin.
 
-İkisi de [resmi Bytecoin sürümündeki](https://github.com/bcndev/bytecoin/releases/tag/v3.5.1) `walletd.exe` ve `bytecoind.exe` 3.5.1'i değiştirilmeden içerir. `SHA256SUMS` iki dosyanın sağlama toplamlarını listeler. Başka bir şey kurmanız gerekmez: .NET Framework 4.8, Windows 10 ve 11 ile gelir.
+İkisi de [topluluk sürümü 3.5.1-p5](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5) içindeki `walletd.exe` ve `bytecoind.exe` programlarını içerir: bcndev 3.5.1 kodu ve topluluk yamaları; konsensüs kuralları, cüzdan dosyaları ve veritabanları aynıdır. `SHA256SUMS` iki dosyanın sağlama toplamlarını listeler. Başka bir şey kurmanız gerekmez: .NET Framework 4.8, Windows 10 ve 11 ile gelir.
 
 ## İki bağlantı yolu
 
@@ -62,7 +62,7 @@ Tam düğüm modu bir bytecoind *veri klasörüne*, yani `blockchain` alt klasö
 - walletd yalnızca `127.0.0.1` üzerinde, rastgele boş bir portta ve her başlangıçta yeni rastgele bir HTTP parolasıyla dinler.
 - walletd ve bytecoind bir Job Object içinde çalışır: cüzdan kapanır ya da çökerse onlar da durur.
 - Arayüz anahtarlarınızı hiçbir yere göndermez. Blok zinciri olmadan çalışan modda uzak düğüm, herhangi bir Bytecoin cüzdanından gelenlerle aynı istekleri alır; işlem gizliliğini (halka imzaları, tek kullanımlık adresler) Bytecoin'in kendisi sağlar.
-- walletd/bytecoind eksikse (kaynaktan derlemelerde), cüzdan resmi arşivi indirmeyi önerir ve yalnızca SHA-256'sı kodda sabitlenmiş değerle eşleşirse kurar.
+- walletd/bytecoind eksikse (kaynaktan derlemelerde), cüzdan topluluk sürümünün (3.5.1-p5) arşivini indirmeyi önerir ve yalnızca arşivin ve iki programın SHA-256 değerleri kodda sabitlenmiş değerlerle eşleşirse kurar.
 
 **24 kelimeyi kâğıda yazın.** Parola dosyayı korur; kelimeler ise paranın kendisidir.
 
@@ -93,7 +93,7 @@ Kod, .NET Framework ile gelen derleyici (`csc.exe`) için C# 5'tir; arayüzü ko
 
 - `src/App.cs`: başlatma, tek örnek, arka plan programlarının standart girdisi için UTF-8, tema ve dil.
 - `src/Wallet.cs`: walletd/bytecoind başlatma ve durdurma, JSON-RPC çağrıları (`get_status`, `get_balance`, `get_transfers`, `create_transaction`, `send_transaction`, `get_wallet_records`, `create_addresses`), dışa aktarma, parola değiştirme.
-- `src/Node.cs`: arka plan süreçleri, Job Object, resmi ikili dosyaların SHA-256 kontrollü indirilmesi.
+- `src/Node.cs`: arka plan süreçleri, Job Object, çekirdek arşivinin SHA-256 kontrollü indirilmesi.
 - `src/Rpc.cs`: JSON-RPC istemcisi, BCN tutarlarının biçimlendirilmesi ve okunması.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs`: pencere, başlangıç ekranı, Genel bakış, Gönder, Al, Geçmiş, Adres defteri, Topluluk, Ayarlar.
 - `src/Qr.cs`: QR kodu kodlayıcısı.
@@ -107,4 +107,4 @@ Akışlar (walletd'nin nasıl başlatıldığı, gizli bilgilerin nasıl aktarı
 
 ## Lisans
 
-BCN Wallet, [GNU LGPL v3.0](LICENSE) (bu da [GNU GPL v3.0](COPYING)'ı tamamlar) ile lisanslanmıştır. `walletd.exe` ve `bytecoind.exe` © Bytecoin geliştiricileri, LGPL-3.0, kaynak kod <https://github.com/bcndev/bytecoin> adresinde.
+BCN Wallet, [GNU LGPL v3.0](LICENSE) (bu da [GNU GPL v3.0](COPYING)'ı tamamlar) ile lisanslanmıştır. `walletd.exe` ve `bytecoind.exe` © Bytecoin geliştiricileri, LGPL-3.0, özgün kod <https://github.com/bcndev/bytecoin> adresinde, yamalı kod [sürüm sayfasında](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5).

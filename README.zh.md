@@ -15,7 +15,7 @@ Bytecoin（BCN）桌面钱包。**可下载区块链，也可不下载**，密�
 - `BCNWallet-<版本>-setup.exe`：仅为当前用户安装（无需管理员权限）到 `%LOCALAPPDATA%\Programs\BCN Wallet`，在开始菜单和桌面创建快捷方式，并在“设置 → 应用”中添加卸载项。钱包和设置保存在 `%APPDATA%\BCN Wallet`，安装、更新和卸载都不会动它们。
 - `BCNWallet-<版本>-win-portable.zip`：解压到任意位置（包括 U 盘），运行 `BCNWallet.exe`。所有内容（设置、钱包文件、缓存，以及全节点模式下的区块链）都保存在程序旁边的 `data` 文件夹中。**这个文件夹里就是你的钱包：**如果删除或替换它、把更新解压覆盖到它上面，或者直接从 zip 中运行程序，钱包就会丢失。请先抄下 24 个单词，不要把该文件夹放在“下载”、临时文件夹或云同步文件夹中，并在钱包关闭时备份它。
 
-两者都包含来自 [Bytecoin 官方发布](https://github.com/bcndev/bytecoin/releases/tag/v3.5.1) 的未修改的 `walletd.exe` 和 `bytecoind.exe` 3.5.1。`SHA256SUMS` 列出了两个文件的校验和。无需安装其他东西：Windows 10 和 11 自带 .NET Framework 4.8。
+两者都包含来自 [社区版本 3.5.1-p5](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5) 的 `walletd.exe` 和 `bytecoind.exe`：bcndev 3.5.1 代码加社区补丁，共识规则、钱包文件和数据库均保持不变。`SHA256SUMS` 列出了两个文件的校验和。无需安装其他东西：Windows 10 和 11 自带 .NET Framework 4.8。
 
 ## 两种连接方式
 
@@ -62,7 +62,7 @@ Bytecoin（BCN）桌面钱包。**可下载区块链，也可不下载**，密�
 - walletd 只监听 `127.0.0.1`，使用随机空闲端口，每次启动都生成新的随机 HTTP 密码。
 - walletd 和 bytecoind 运行在 Job Object 中：钱包关闭或崩溃时，它们也会一起停止。
 - 界面从不把你的密钥发送到任何地方。在不下载区块链的模式下，远程节点收到的请求与任何 Bytecoin 钱包发出的相同；交易隐私（环签名、一次性地址）由 Bytecoin 本身提供。
-- 如果缺少 walletd/bytecoind（从源码构建时），钱包会提议下载官方压缩包，并且只有在其 SHA-256 与代码中固定的值一致时才会安装。
+- 如果缺少 walletd/bytecoind（从源码构建时），钱包会提议下载社区版（3.5.1-p5）压缩包，并且只有在压缩包和两个程序的 SHA-256 都与代码中固定的值一致时才会安装。
 
 **请把 24 个单词抄在纸上。**密码保护的是文件，单词才是钱。
 
@@ -93,7 +93,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Release
 
 - `src/App.cs`：启动、单实例、守护进程标准输入的 UTF-8、主题与语言。
 - `src/Wallet.cs`：启动和停止 walletd/bytecoind，JSON-RPC 调用（`get_status`、`get_balance`、`get_transfers`、`create_transaction`、`send_transaction`、`get_wallet_records`、`create_addresses`），导出，修改密码。
-- `src/Node.cs`：守护进程、Job Object、带 SHA-256 校验的官方程序下载。
+- `src/Node.cs`：守护进程、Job Object、带 SHA-256 校验的核心压缩包下载。
 - `src/Rpc.cs`：JSON-RPC 客户端，BCN 金额的格式化与解析。
 - `src/MainWindow.cs`、`src/Start.cs`、`src/Pages.cs`、`src/Pages2.cs`：窗口、启动界面、总览、发送、收款、历史、地址簿、社区、设置。
 - `src/Qr.cs`：二维码编码器。
@@ -107,4 +107,4 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Release
 
 ## 许可证
 
-BCN Wallet 采用 [GNU LGPL v3.0](LICENSE) 授权（是对 [GNU GPL v3.0](COPYING) 的补充）。`walletd.exe` 和 `bytecoind.exe` © Bytecoin 开发者，LGPL-3.0，源码见 <https://github.com/bcndev/bytecoin>。
+BCN Wallet 采用 [GNU LGPL v3.0](LICENSE) 授权（是对 [GNU GPL v3.0](COPYING) 的补充）。`walletd.exe` 和 `bytecoind.exe` © Bytecoin 开发者，LGPL-3.0，原始源码见 <https://github.com/bcndev/bytecoin>，打过补丁的源码见 [发布页面](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5)。

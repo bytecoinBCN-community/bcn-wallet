@@ -55,10 +55,10 @@ start.open_btn = Apri
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = portatile
 
-node.missing = Il portafoglio ha bisogno di walletd e bytecoind {0} dalla versione ufficiale di Bytecoin ({1} MB).
+node.missing = Il portafoglio ha bisogno di walletd e bytecoind {0} dalla versione della comunità Bytecoin ({1} MB).
 node.download = Scarica
 node.title = Scarica walletd e bytecoind
-node.text = I programmi ufficiali Bytecoin {0} (bcndev, LGPL-3.0) verranno scaricati da GitHub, {1} MB:\n{2}\n\nVengono installati solo se lo SHA-256 dell'archivio corrisponde:\n{3}
+node.text = I programmi Bytecoin {0} (versione della comunità basata su bcndev 3.5.1, LGPL-3.0) verranno scaricati da GitHub, {1} MB:\n{2}\n\nVengono installati solo se lo SHA-256 dell'archivio corrisponde:\n{3}
 node.failed = Impossibile installare walletd e bytecoind.
 node.bad_hash = L'archivio scaricato non è quello previsto (SHA-256 {1}, previsto {0}). Non è stato installato nulla.
 
@@ -284,7 +284,7 @@ set.view_only_text = Una copia che vede le transazioni in entrata e in uscita ma
 set.view_only_done = Salvato: {0}
 set.open_folder = Apri la cartella del portafoglio
 set.about = Informazioni
-set.about_text = BCN Wallet {0} · walletd e bytecoind {1} (bcndev, LGPL-3.0)\nDati: {2}
+set.about_text = BCN Wallet {0} · walletd e bytecoind {1} (versione della comunità, LGPL-3.0)\nDati: {2}
 set.portable_on = Modalità portatile: tutto è conservato nella cartella data accanto al programma.
 set.portable_off = Modalità installata. Per una copia portatile, crea una cartella data accanto a BCNWallet.exe.
 set.open_data = Apri la cartella dei dati

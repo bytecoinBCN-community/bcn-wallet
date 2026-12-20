@@ -105,10 +105,16 @@ namespace BcnWallet
         public static string T(string key)
         {
             string v;
-            if (cur.TryGetValue(key, out v) && v.Length > 0) return v;
+            if (cur.TryGetValue(key, out v) && v.Length > 0) return Rtl ? MarkLatin(v) : v;
             if (en.TryGetValue(key, out v) && v.Length > 0) return v;
             return key;
         }
+
+        // Latin names with a hyphen and a number written into RTL translations ("LGPL-3.0", "SHA-256") come out
+        // reversed ("3.0-LGPL"); mark them like F's values so U.SetText shows them left-to-right.
+        static readonly System.Text.RegularExpressions.Regex LatinTerm =
+            new System.Text.RegularExpressions.Regex(@"(?<![\w.\-])[A-Za-z][A-Za-z0-9]*-[0-9][A-Za-z0-9.]*(?<!\.)");
+        static string MarkLatin(string s) { return LatinTerm.Replace(s, m => "‎‭" + m.Value + "‬‎"); }
 
         public static string F(string key, params object[] args)
         {

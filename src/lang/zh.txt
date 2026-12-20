@@ -55,10 +55,10 @@ start.open_btn = 打开
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = 便携版
 
-node.missing = 钱包需要 Bytecoin 官方版本中的 walletd 和 bytecoind {0}（{1} MB）。
+node.missing = 钱包需要 Bytecoin 社区版本中的 walletd 和 bytecoind {0}（{1} MB）。
 node.download = 下载
 node.title = 下载 walletd 和 bytecoind
-node.text = 将从 GitHub 下载 Bytecoin {0} 官方程序（bcndev，LGPL-3.0），{1} MB：\n{2}\n\n只有压缩包的 SHA-256 一致时才会安装：\n{3}
+node.text = 将从 GitHub 下载 Bytecoin {0} 程序（基于 bcndev 3.5.1 的社区版本，LGPL-3.0），{1} MB：\n{2}\n\n只有压缩包的 SHA-256 一致时才会安装：\n{3}
 node.failed = 无法安装 walletd 和 bytecoind。
 node.bad_hash = 下载的压缩包不正确（SHA-256 {1}，应为 {0}）。未安装任何内容。
 
@@ -284,7 +284,7 @@ set.view_only_text = 该副本能看到收入和支出交易，但不能花费�
 set.view_only_done = 已保存：{0}
 set.open_folder = 打开钱包文件夹
 set.about = 关于
-set.about_text = BCN Wallet {0} · walletd 和 bytecoind {1}（bcndev，LGPL-3.0）\n数据：{2}
+set.about_text = BCN Wallet {0} · walletd 和 bytecoind {1}（社区版本，LGPL-3.0）\n数据：{2}
 set.portable_on = 便携模式：所有内容都保存在程序旁边的 data 文件夹中。
 set.portable_off = 安装模式。如需便携副本，请在 BCNWallet.exe 旁边创建 data 文件夹。
 set.open_data = 打开数据文件夹

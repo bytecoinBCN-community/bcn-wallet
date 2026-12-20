@@ -15,7 +15,7 @@ Dari [bytecoin.community](https://bytecoin.community/#downloads):
 - `BCNWallet-<versi>-setup.exe`: dipasang hanya untuk pengguna Anda (tanpa hak administrator) ke `%LOCALAPPDATA%\Programs\BCN Wallet`, menambahkan pintasan di menu Start dan desktop serta entri di Pengaturan → Aplikasi untuk mencopot pemasangan. Dompet dan pengaturan disimpan di `%APPDATA%\BCN Wallet`; pemasangan, pembaruan, dan pencopotan tidak pernah menyentuhnya.
 - `BCNWallet-<versi>-win-portable.zip`: ekstrak di mana saja, termasuk flashdisk, lalu jalankan `BCNWallet.exe`. Semuanya (pengaturan, file dompet, cache, dan blockchain dalam mode node penuh) tetap berada di folder `data` di samping program. **Folder itu berisi dompet Anda:** dompet hilang jika Anda menghapus atau mengganti folder itu, mengekstrak pembaruan di atasnya, atau menjalankan program langsung dari zip. Catat dulu 24 kata Anda, jangan simpan folder di Downloads, folder sementara, atau folder yang disinkronkan ke cloud, dan cadangkan saat dompet ditutup.
 
-Keduanya berisi `walletd.exe` dan `bytecoind.exe` 3.5.1 dari [rilis resmi Bytecoin](https://github.com/bcndev/bytecoin/releases/tag/v3.5.1) tanpa perubahan. `SHA256SUMS` memuat checksum kedua file. Tidak perlu memasang apa pun lagi: .NET Framework 4.8 sudah ada di Windows 10 dan 11.
+Keduanya berisi `walletd.exe` dan `bytecoind.exe` dari [rilis komunitas 3.5.1-p5](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5): kode bcndev 3.5.1 ditambah patch komunitas, dengan aturan konsensus, berkas dompet, dan basis data yang sama. `SHA256SUMS` memuat checksum kedua file. Tidak perlu memasang apa pun lagi: .NET Framework 4.8 sudah ada di Windows 10 dan 11.
 
 ## Dua cara terhubung
 
@@ -62,7 +62,7 @@ Mode node penuh membutuhkan *folder data* bytecoind, yaitu folder yang berisi su
 - walletd hanya mendengarkan di `127.0.0.1`, pada port acak yang kosong, dengan kata sandi HTTP acak baru setiap kali dijalankan.
 - walletd dan bytecoind berjalan di dalam Job Object: jika dompet ditutup atau macet, keduanya ikut berhenti.
 - Antarmuka tidak pernah mengirim kunci Anda ke mana pun. Dalam mode tanpa blockchain, node jarak jauh menerima permintaan yang sama seperti dari dompet Bytecoin mana pun; privasi transaksi (tanda tangan ring, alamat sekali pakai) disediakan oleh Bytecoin sendiri.
-- Jika walletd/bytecoind tidak ada (build dari kode sumber), dompet menawarkan untuk mengunduh arsip resmi dan hanya memasangnya jika SHA-256-nya cocok dengan nilai yang ditetapkan di kode.
+- Jika walletd/bytecoind tidak ada (build dari kode sumber), dompet menawarkan untuk mengunduh arsip versi komunitas (3.5.1-p5) dan hanya memasangnya jika SHA-256 arsip dan kedua program cocok dengan nilai yang ditetapkan di kode.
 
 **Simpan 24 kata di atas kertas.** Kata sandi melindungi file; kata-kata itulah uangnya.
 
@@ -93,7 +93,7 @@ Kodenya C# 5 untuk kompiler bawaan .NET Framework (`csc.exe`), WPF dengan antarm
 
 - `src/App.cs`: startup, satu instans, UTF-8 untuk input standar daemon, tema dan bahasa.
 - `src/Wallet.cs`: menjalankan dan menghentikan walletd/bytecoind, panggilan JSON-RPC (`get_status`, `get_balance`, `get_transfers`, `create_transaction`, `send_transaction`, `get_wallet_records`, `create_addresses`), ekspor, ganti kata sandi.
-- `src/Node.cs`: proses daemon, Job Object, unduhan biner resmi dengan pemeriksaan SHA-256.
+- `src/Node.cs`: proses daemon, Job Object, unduhan arsip inti dengan pemeriksaan SHA-256.
 - `src/Rpc.cs`: klien JSON-RPC, format dan pembacaan jumlah BCN.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs`: jendela, layar awal, Ringkasan, Kirim, Terima, Riwayat, Buku alamat, Komunitas, Pengaturan.
 - `src/Qr.cs`: pengode kode QR.
@@ -107,4 +107,4 @@ Alurnya (cara walletd dijalankan, cara rahasia diteruskan, metode RPC yang dipak
 
 ## Lisensi
 
-BCN Wallet dilisensikan di bawah [GNU LGPL v3.0](LICENSE) (yang melengkapi [GNU GPL v3.0](COPYING)). `walletd.exe` dan `bytecoind.exe` © para pengembang Bytecoin, LGPL-3.0, kode sumber di <https://github.com/bcndev/bytecoin>.
+BCN Wallet dilisensikan di bawah [GNU LGPL v3.0](LICENSE) (yang melengkapi [GNU GPL v3.0](COPYING)). `walletd.exe` dan `bytecoind.exe` © para pengembang Bytecoin, LGPL-3.0, kode asli di <https://github.com/bcndev/bytecoin>, kode dengan patch di [halaman rilis](https://github.com/bytecoinBCN-community/bytecoin/releases/tag/v3.5.1-p5).

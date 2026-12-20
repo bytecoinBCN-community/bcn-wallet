@@ -21,13 +21,13 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("BCN Wallet")]
 [assembly: AssemblyCompany("Bytecoin Community")]
 [assembly: AssemblyCopyright("Bytecoin Community, LGPL-3.0")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("1.3.0")]
 
 static class Setup
 {
-    const string Version = "1.0.0";
+    const string Version = "1.3.0";
     const string AppName = "BCN Wallet";
     const string Exe = "BCNWallet.exe";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BCNWallet";
@@ -36,6 +36,25 @@ static class Setup
         Coral = Color.FromArgb(0xFF, 0x6A, 0x55);
 
     static string DefaultDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", AppName); } }
+
+    // An update goes where the wallet is already installed (the folder may have been changed at the first install);
+    // otherwise to the default folder.
+    static string InstallDir
+    {
+        get
+        {
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey))
+                {
+                    var dir = k == null ? null : k.GetValue("InstallLocation") as string;
+                    if (!string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, Exe))) return dir;
+                }
+            }
+            catch { }
+            return DefaultDir;
+        }
+    }
 
     // ------------------------------------------------------------------ strings (the wallet's 20 languages)
     static Dictionary<string, string> S;
@@ -88,7 +107,7 @@ static class Setup
         if (Array.Exists(args, a => a.Equals("/uninstall", StringComparison.OrdinalIgnoreCase))) return Uninstall(silent);
         if (silent)
         {
-            try { Install(DefaultDir, true, null); return 0; }
+            try { Install(InstallDir, true, null); return 0; }
             catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
         }
         Application.EnableVisualStyles();
@@ -241,7 +260,7 @@ static class Setup
             Controls.Add(new Label { Text = string.Format(S["title"], Version), Location = P(90, 26), AutoSize = true, Font = new Font("Segoe UI Semibold", 15f), ForeColor = Ink });
             Controls.Add(new Label { Text = S["lead"], Location = P(92, 62), Size = Z(440, 44), ForeColor = Muted });
             Controls.Add(new Label { Text = S["folder"], Location = P(28, 120), AutoSize = true, ForeColor = Muted });
-            dirBox = new TextBox { Text = DefaultDir, Location = P(28, 142), Width = (int)(400 * k), BackColor = Card, ForeColor = Ink, BorderStyle = BorderStyle.FixedSingle };
+            dirBox = new TextBox { Text = InstallDir, Location = P(28, 142), Width = (int)(400 * k), BackColor = Card, ForeColor = Ink, BorderStyle = BorderStyle.FixedSingle };
             Controls.Add(dirBox);
             change = Btn(S["change"], P(438, 140), 94, false);
             change.Click += (a, b) =>

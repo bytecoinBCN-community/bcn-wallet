@@ -55,10 +55,10 @@ start.open_btn = Отваряне
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = преносим
 
-node.missing = Портфейлът се нуждае от walletd и bytecoind {0} от официалната версия на Bytecoin ({1} MB).
+node.missing = Портфейлът се нуждае от walletd и bytecoind {0} от версията на Bytecoin общността ({1} MB).
 node.download = Изтегляне
 node.title = Изтегляне на walletd и bytecoind
-node.text = Официалните програми на Bytecoin {0} (bcndev, LGPL-3.0) ще бъдат изтеглени от GitHub, {1} MB:\n{2}\n\nИнсталират се само ако SHA-256 на архива съвпада:\n{3}
+node.text = Програмите на Bytecoin {0} (версия на общността върху кода на bcndev 3.5.1, LGPL-3.0) ще бъдат изтеглени от GitHub, {1} MB:\n{2}\n\nИнсталират се само ако SHA-256 на архива съвпада:\n{3}
 node.failed = Неуспешна инсталация на walletd и bytecoind.
 node.bad_hash = Изтегленият архив не е очакваният (SHA-256 {1}, очакван {0}). Нищо не е инсталирано.
 
@@ -284,7 +284,7 @@ set.view_only_text = Копие, което вижда входящи и изх�
 set.view_only_done = Запазено: {0}
 set.open_folder = Отваряне на папката на портфейла
 set.about = За програмата
-set.about_text = BCN Wallet {0} · walletd и bytecoind {1} (bcndev, LGPL-3.0)\nДанни: {2}
+set.about_text = BCN Wallet {0} · walletd и bytecoind {1} (версия на общността, LGPL-3.0)\nДанни: {2}
 set.portable_on = Преносим режим: всичко се пази в папката data до програмата.
 set.portable_off = Инсталиран режим. За преносимо копие създайте папка data до BCNWallet.exe.
 set.open_data = Отваряне на папката с данни

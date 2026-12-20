@@ -55,10 +55,10 @@ start.open_btn = Buka
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = portabel
 
-node.missing = Dompet memerlukan walletd dan bytecoind {0} dari rilis resmi Bytecoin ({1} MB).
+node.missing = Dompet memerlukan walletd dan bytecoind {0} dari rilis komunitas Bytecoin ({1} MB).
 node.download = Unduh
 node.title = Unduh walletd dan bytecoind
-node.text = Program resmi Bytecoin {0} (bcndev, LGPL-3.0) akan diunduh dari GitHub, {1} MB:\n{2}\n\nHanya dipasang jika SHA-256 arsip cocok:\n{3}
+node.text = Program Bytecoin {0} (rilis komunitas berbasis bcndev 3.5.1, LGPL-3.0) akan diunduh dari GitHub, {1} MB:\n{2}\n\nHanya dipasang jika SHA-256 arsip cocok:\n{3}
 node.failed = Gagal memasang walletd dan bytecoind.
 node.bad_hash = Arsip yang diunduh tidak sesuai (SHA-256 {1}, seharusnya {0}). Tidak ada yang dipasang.
 
@@ -284,7 +284,7 @@ set.view_only_text = Salinan yang melihat transaksi masuk dan keluar tetapi tida
 set.view_only_done = Disimpan: {0}
 set.open_folder = Buka folder dompet
 set.about = Tentang
-set.about_text = BCN Wallet {0} · walletd dan bytecoind {1} (bcndev, LGPL-3.0)\nData: {2}
+set.about_text = BCN Wallet {0} · walletd dan bytecoind {1} (rilis komunitas, LGPL-3.0)\nData: {2}
 set.portable_on = Mode portabel: semuanya disimpan di folder data di samping program.
 set.portable_off = Mode terpasang. Untuk salinan portabel, buat folder data di samping BCNWallet.exe.
 set.open_data = Buka folder data

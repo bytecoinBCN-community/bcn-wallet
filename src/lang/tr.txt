@@ -55,10 +55,10 @@ start.open_btn = Aç
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = taşınabilir
 
-node.missing = Cüzdanın resmi Bytecoin sürümündeki walletd ve bytecoind {0} programlarına ihtiyacı var ({1} MB).
+node.missing = Cüzdanın Bytecoin topluluk sürümündeki walletd ve bytecoind {0} programlarına ihtiyacı var ({1} MB).
 node.download = İndir
 node.title = walletd ve bytecoind'yi indir
-node.text = Resmi Bytecoin {0} programları (bcndev, LGPL-3.0) GitHub'dan indirilecek, {1} MB:\n{2}\n\nYalnızca arşivin SHA-256 değeri eşleşirse kurulur:\n{3}
+node.text = Bytecoin {0} programları (bcndev 3.5.1 tabanlı topluluk sürümü, LGPL-3.0) GitHub'dan indirilecek, {1} MB:\n{2}\n\nYalnızca arşivin SHA-256 değeri eşleşirse kurulur:\n{3}
 node.failed = walletd ve bytecoind kurulamadı.
 node.bad_hash = İndirilen arşiv beklenen değil (SHA-256 {1}, beklenen {0}). Hiçbir şey kurulmadı.
 
@@ -284,7 +284,7 @@ set.view_only_text = Gelen ve giden işlemleri gören ama harcayamayan bir kopya
 set.view_only_done = Kaydedildi: {0}
 set.open_folder = Cüzdan klasörünü aç
 set.about = Hakkında
-set.about_text = BCN Wallet {0} · walletd ve bytecoind {1} (bcndev, LGPL-3.0)\nVeriler: {2}
+set.about_text = BCN Wallet {0} · walletd ve bytecoind {1} (topluluk sürümü, LGPL-3.0)\nVeriler: {2}
 set.portable_on = Taşınabilir mod: her şey programın yanındaki data klasöründe tutulur.
 set.portable_off = Kurulu mod. Taşınabilir kopya için BCNWallet.exe'nin yanına bir data klasörü oluşturun.
 set.open_data = Veri klasörünü aç

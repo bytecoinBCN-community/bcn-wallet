@@ -55,10 +55,10 @@ start.open_btn = باز کردن
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = قابل‌حمل
 
-node.missing = کیف پول به walletd و bytecoind {0} از نسخه رسمی Bytecoin نیاز دارد ({1} مگابایت).
+node.missing = کیف پول به walletd و bytecoind {0} از نسخه جامعه Bytecoin نیاز دارد ({1} مگابایت).
 node.download = دریافت
 node.title = دریافت walletd و bytecoind
-node.text = برنامه‌های رسمی Bytecoin {0} (bcndev، LGPL-3.0) از GitHub دریافت می‌شوند، {1} مگابایت:\n{2}\n\nفقط اگر SHA-256 بایگانی منطبق باشد نصب می‌شوند:\n{3}
+node.text = برنامه‌های Bytecoin {0} (نسخه جامعه بر پایه bcndev 3.5.1، LGPL-3.0) از GitHub دریافت می‌شوند، {1} مگابایت:\n{2}\n\nفقط اگر SHA-256 بایگانی منطبق باشد نصب می‌شوند:\n{3}
 node.failed = نصب walletd و bytecoind ممکن نشد.
 node.bad_hash = بایگانی دریافت‌شده همان مورد انتظار نیست (SHA-256 {1}، مورد انتظار {0}). چیزی نصب نشد.
 
@@ -284,7 +284,7 @@ set.view_only_text = نسخه‌ای که تراکنش‌های ورودی و خ
 set.view_only_done = ذخیره شد: {0}
 set.open_folder = باز کردن پوشه کیف پول
 set.about = درباره
-set.about_text = BCN Wallet {0} · walletd و bytecoind {1} (bcndev، LGPL-3.0)\nداده‌ها: {2}
+set.about_text = BCN Wallet {0} · walletd و bytecoind {1} (نسخه جامعه، LGPL-3.0)\nداده‌ها: {2}
 set.portable_on = حالت قابل‌حمل: همه‌چیز در پوشه data کنار برنامه نگهداری می‌شود.
 set.portable_off = حالت نصب‌شده. برای نسخه قابل‌حمل، پوشه data را کنار BCNWallet.exe بسازید.
 set.open_data = باز کردن پوشه داده‌ها

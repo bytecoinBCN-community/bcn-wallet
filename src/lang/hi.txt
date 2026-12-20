@@ -55,10 +55,10 @@ start.open_btn = खोलें
 start.version = BCN Wallet {0} · walletd {1}
 start.portable = पोर्टेबल
 
-node.missing = वॉलेट को आधिकारिक Bytecoin रिलीज़ के walletd और bytecoind {0} चाहिए ({1} MB)।
+node.missing = वॉलेट को Bytecoin समुदाय संस्करण के walletd और bytecoind {0} चाहिए ({1} MB)।
 node.download = डाउनलोड करें
 node.title = walletd और bytecoind डाउनलोड करें
-node.text = आधिकारिक Bytecoin {0} प्रोग्राम (bcndev, LGPL-3.0) GitHub से डाउनलोड होंगे, {1} MB:\n{2}\n\nये तभी इंस्टॉल होंगे जब आर्काइव का SHA-256 मेल खाए:\n{3}
+node.text = Bytecoin {0} प्रोग्राम (bcndev 3.5.1 पर आधारित समुदाय संस्करण, LGPL-3.0) GitHub से डाउनलोड होंगे, {1} MB:\n{2}\n\nये तभी इंस्टॉल होंगे जब आर्काइव का SHA-256 मेल खाए:\n{3}
 node.failed = walletd और bytecoind इंस्टॉल नहीं हो सके।
 node.bad_hash = डाउनलोड किया गया आर्काइव अपेक्षित नहीं है (SHA-256 {1}, अपेक्षित {0})। कुछ भी इंस्टॉल नहीं हुआ।
 
@@ -284,7 +284,7 @@ set.view_only_text = एक प्रति जो आने-जाने वा
 set.view_only_done = सहेजा गया: {0}
 set.open_folder = वॉलेट फ़ोल्डर खोलें
 set.about = परिचय
-set.about_text = BCN Wallet {0} · walletd और bytecoind {1} (bcndev, LGPL-3.0)\nडेटा: {2}
+set.about_text = BCN Wallet {0} · walletd और bytecoind {1} (समुदाय संस्करण, LGPL-3.0)\nडेटा: {2}
 set.portable_on = पोर्टेबल मोड: सब कुछ प्रोग्राम के पास data फ़ोल्डर में रहता है।
 set.portable_off = इंस्टॉल मोड। पोर्टेबल प्रति के लिए BCNWallet.exe के पास data फ़ोल्डर बनाएँ।
 set.open_data = डेटा फ़ोल्डर खोलें

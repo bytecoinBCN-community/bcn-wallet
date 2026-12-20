@@ -122,7 +122,8 @@ namespace BcnWallet
             var links = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
             foreach (var l in new[] {
                 Tuple.Create("bytecoin.community", App.SiteLang), Tuple.Create(L.T("c.explorer"), App.ExplorerUrl),
-                Tuple.Create(L.T("c.miner"), App.MinerUrl), Tuple.Create("Telegram", App.TelegramUrl), Tuple.Create("GitHub", App.RepoUrl) })
+                Tuple.Create(L.T("c.web"), App.WebWalletUrl), Tuple.Create(L.T("c.miner"), App.MinerUrl), Tuple.Create("BCN P2P", App.P2PUrl),
+                Tuple.Create("Telegram", App.TelegramUrl), Tuple.Create("GitHub", App.RepoUrl) })
             {
                 var t = U.Link(l.Item1, l.Item2, 12);
                 t.Margin = new Thickness(0, 0, 18, 6);
