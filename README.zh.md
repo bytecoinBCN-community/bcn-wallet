@@ -2,7 +2,7 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · **中文**
 
-Bytecoin（BCN）桌面钱包。**可下载区块链，也可不下载**，密钥只保存在你的电脑上，有深色和浅色主题，界面支持八种语言。提供安装版和便携 zip。
+Bytecoin（BCN）桌面钱包。**可下载区块链，也可不下载**，密钥只保存在你的电脑上，有深色和浅色主题，界面支持 20 种语言。提供安装版和便携 zip。
 
 这是 Bytecoin 社区的独立项目，与 Bytecoin 创始人及 bcndev 无关。
 
@@ -53,12 +53,17 @@ Bytecoin（BCN）桌面钱包。**可下载区块链，也可不下载**，密�
 - 社区页面：[BCN Miner](https://github.com/bytecoinBCN-community/bcn-miner) 链接及一键“复制我的挖矿地址”、社区矿池、网站、区块浏览器、网页钱包、Telegram 和 GitHub。
 - 托盘图标与收款通知，开机自启，隐藏金额。
 - **iOS · Android · Web** 页面：用加密的 `.amwbackup` 文件（24 个单词和钱包状态，带单独密码）把钱包转移到 [Amethyst 网页钱包](https://web.bytecoin.community)（浏览器或 iPhone/Android 应用），也可在这里恢复此类文件（启动界面 → “从 .amwbackup 文件”）。
+- **消息**：最长 4096 字节的加密消息，可附带金额，也可不附带。只有收件人能读取消息，你自己发送的消息你也能读取。每条消息至少花费 100 BCN，付给矿工。没有人会核实消息是谁写的。
+- **隐藏 BCN**（测试版）：第二个余额，其金额和收款人在区块链上不可见。可从主余额存入，发送到 `hl1…` 地址，并提取到任意 BCN 地址。费用：存入约 50 BCN，隐藏转账约 52.5，提取约 10.5；一次花费很多硬币时费用更高，确认前会显示准确费用。提取金额是公开的。密钥来自同一组 24 个单词；不支持旧钱包、Ledger 钱包和只读钱包。
+- **Windows Hello**：用人脸、指纹或 Windows PIN 打开钱包并确认付款。
 
 ![启动界面](docs/screenshots/start-dark.png)
 
 ## 安全
 
-- 钱包文件由 walletd 用你的密码加密。密码和助记词通过标准输入（UTF-8）传给 walletd，从不出现在命令行中，界面也从不把它们写入磁盘。钱包打开期间，密码保存在程序内存中，以便你修改节点设置后重新连接；“关闭钱包”会清除它。
+- 钱包文件由 walletd 用你的密码加密。密码和助记词通过标准输入（UTF-8）传给 walletd，从不出现在命令行中，界面也从不把它们写入磁盘，除非你启用 Windows Hello（见下文）。钱包打开期间，密码保存在程序内存中，以便你修改节点设置后重新连接；“关闭钱包”会清除它。
+- 用密码打开钱包后，程序会提议启用 **Windows Hello**。如果你同意，密码会加密保存在这台电脑上（AES-256-GCM），只有在你确认后 Windows 才会给出密钥。知道你的 Windows PIN 并能使用你的 Windows 帐户的人，可以由此取得密码，进而取得 24 个单词。密码始终可用；把钱包从列表中移除或关闭 Hello 会清除保存的副本。
+- **隐藏 BCN 是使用真实硬币的测试阶段。** 存入的资金由 2/3 联盟保管，所有签名者都由同一团队运行，且未经独立审计：请只存放少量金额。该层位于 `node.bytecoin.community` 的节点能看到你的 IP 地址和已完成的交易，但看不到你的密钥、金额，也看不到哪些硬币属于你。
 - walletd 只监听 `127.0.0.1`，使用随机空闲端口，每次启动都生成新的随机 HTTP 密码。
 - walletd 和 bytecoind 运行在 Job Object 中：钱包关闭或崩溃时，它们也会一起停止。
 - 界面从不把你的密钥发送到任何地方。在不下载区块链的模式下，远程节点收到的请求与任何 Bytecoin 钱包发出的相同；交易隐私（环签名、一次性地址）由 Bytecoin 本身提供。
@@ -68,7 +73,7 @@ Bytecoin（BCN）桌面钱包。**可下载区块链，也可不下载**，密�
 
 ## 语言
 
-Українська、English、Español、Português、Türkçe、Bahasa Indonesia、Tiếng Việt、中文、Deutsch、Français、Italiano、Български、Magyar、日本語、한국어、हिन्दी、ไทย、العربية、فارسی、اردو。前八种与 [bytecoin.community](https://bytecoin.community) 相同；选择其他语言时，网站链接打开英文版。阿拉伯语、波斯语和乌尔都语使用从右到左的布局（地址、金额和路径仍为从左到右）。在“设置 → 外观 → 语言”或启动界面的按钮中切换。“系统”跟随 Windows 界面语言，不支持时使用英语。
+Українська、English、Español、Português、Türkçe、Bahasa Indonesia、Tiếng Việt、中文、Deutsch、Français、Italiano、Български、Magyar、日本語、한국어、हिन्दी、ไทย、العربية、فارسی、اردو。前八种与 [bytecoin.community](https://bytecoin.community) 相同；选择其他语言时，网站链接打开英文版。阿拉伯语、波斯语和乌尔都语使用从右到左的布局（地址、金额和路径仍为从左到右）。在“设置 → 外观 → 语言”或启动界面的列表中切换。“系统”跟随 Windows 界面语言，不支持时使用英语。
 
 翻译位于 `src/lang/<代码>.txt`，每行格式为 `键 = 文本`（`{0}` 为占位符，`\n` 为换行）。如需不重新构建就修正翻译，把 `<代码>.txt` 放进 `BCNWallet.exe` 旁边的 `lang` 文件夹即可。乌克兰语和英语为人工撰写，其他语言借助机器翻译，欢迎母语使用者校对。
 
@@ -96,6 +101,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Release
 - `src/Node.cs`：守护进程、Job Object、带 SHA-256 校验的核心压缩包下载。
 - `src/Rpc.cs`：JSON-RPC 客户端，BCN 金额的格式化与解析。
 - `src/MainWindow.cs`、`src/Start.cs`、`src/Pages.cs`、`src/Pages2.cs`：窗口、启动界面、总览、发送、收款、历史、地址簿、社区、设置。
+- `src/Hidden.cs`、`src/HiddenPage.cs`、`src/Messages.cs`、`src/BcnAddress.cs`、`src/Hello.cs`：隐藏 BCN、消息、地址校验和、Windows Hello。`hlnative.dll` 是隐藏层的曲线运算代码，由 `tools/hlnative` 构建；只有 SHA-256 与预期一致时钱包才会加载它。
 - `src/Qr.cs`：二维码编码器。
 - `src/Theme.cs`、`src/Styles.xaml`、`src/Ui.cs`：来自 *Bytecoin Desktop Suite* 画布的设计系统，与 BCN Miner 共用。
 - `setup/Setup.cs`：安装与卸载程序。

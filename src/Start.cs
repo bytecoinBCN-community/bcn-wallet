@@ -19,21 +19,37 @@ namespace BcnWallet
     {
         RadioButton[] modeBtns;
         TextBlock modeDesc;
+        Button nodeChange;
 
         void ShowStart()
         {
             pages = null; navs = null; navState = null;
-            var sp = new StackPanel { MaxWidth = 820, Margin = new Thickness(32, 30, 32, 30) };
+            var sp = new StackPanel { MaxWidth = 880, Margin = new Thickness(32, 26, 32, 26) };
 
             var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             var h = U.T("BCN Wallet", 28, "Text"); h.FontWeight = FontWeights.Bold;
             names.Children.Add(h);
             names.Children.Add(U.T(L.T("start.sub"), 13, "Muted"));
-            var head = U.H(16, U.Logo(56), names);
-            sp.Children.Add(head);
+            var lang = LanguageButton(false);
+            lang.VerticalAlignment = VerticalAlignment.Center;
+            sp.Children.Add(U.Columns("auto", U.Logo(56), 16, null, "1*", names, 16, null, "auto", lang));
 
             if (!NodeFiles.Installed) sp.Children.Add(NodeMissingBanner());
 
+            // the wallets that were opened here come first; without any, two ways to begin
+            var recent = S.RecentWallets.Where(File.Exists).ToList();
+            var main = recent.Count > 0 ? U.Columns("1.75*", U.Card(WalletList(recent)), 14, null, "1*", U.Card(OtherWallets()))
+                : U.Columns("1*", U.Card(CreateCard()), 14, null, "1*", U.Card(HaveWallet()));
+            main.Margin = new Thickness(0, 22, 0, 0);
+            sp.Children.Add(main);
+            if (recent.Count == 0)
+            {
+                var q = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
+                var qt = U.T(L.T("start.legacy_q"), 12, "Muted"); qt.Margin = new Thickness(0, 0, 10, 0);
+                var ql = U.ActionLink(L.T("start.legacy"), () => WithNode(LegacyFlow), 12); ql.ToolTip = L.T("start.legacy_d");
+                q.Children.Add(qt); q.Children.Add(ql);
+                sp.Children.Add(q);
+            }
             // connection mode
             var mode = new StackPanel();
             mode.Children.Add(U.H2(L.T("start.mode")));
@@ -53,73 +69,18 @@ namespace BcnWallet
             modeDesc = U.T("", 12, "Muted");
             modeDesc.Margin = new Thickness(0, 10, 0, 0);
             mode.Children.Add(modeDesc);
+            nodeChange = U.Btn(L.T("start.node_change"), "Small", (a, e) => NodeChoiceFlow(), U.IcGlobe);
+            nodeChange.HorizontalAlignment = HorizontalAlignment.Left;
+            nodeChange.Margin = new Thickness(0, 10, 0, 0);
+            AutomationProperties.SetName(nodeChange, L.T("set.remote"));
+            mode.Children.Add(nodeChange);
             UpdateModeDesc();
             var modeCard = U.Card(mode);
-            modeCard.Margin = new Thickness(0, 22, 0, 0);
-            sp.Children.Add(modeCard);
+            modeCard.Margin = new Thickness(0, 14, 0, 0);
+            if (!Chain.Test) sp.Children.Add(modeCard);
 
-            // actions
-            var grid = new UniformGrid { Columns = 2, Margin = new Thickness(0, 14, 0, 0) };
-            grid.Children.Add(Tile(U.IcPlus, L.T("start.create"), L.T("start.create_d"), true, () => CreateFlow()));
-            grid.Children.Add(Tile(U.IcKey, L.T("start.restore"), L.T("start.restore_d"), false, () => RestoreFlow()));
-            grid.Children.Add(Tile(U.IcFolder, L.T("start.open"), L.T("start.open_d"), false, () => OpenFileFlow()));
-            grid.Children.Add(Tile(U.IcLock, L.T("start.import"), L.T("start.import_d"), false, () => ImportFlow()));
-            sp.Children.Add(grid);
-
-            // less common wallet types, as in the official bytecoin-gui
-            var more = new WrapPanel();
-            var ml = U.T(L.T("start.more"), 12, "Muted");
-            ml.VerticalAlignment = VerticalAlignment.Center;
-            ml.Margin = new Thickness(0, 0, 12, 8);
-            more.Children.Add(ml);
-            var hw = U.Btn(L.T("start.hw"), "Small", (a, e) => { if (!NodeFiles.Installed) DownloadNodeFlow(HardwareFlow); else HardwareFlow(); }, U.IcShield);
-            var lg = U.Btn(L.T("start.legacy"), "Small", (a, e) => { if (!NodeFiles.Installed) DownloadNodeFlow(LegacyFlow); else LegacyFlow(); }, U.IcKey);
-            hw.ToolTip = L.T("start.hw_d"); lg.ToolTip = L.T("start.legacy_d");
-            var bk = U.Btn(L.T("bk.import_short"), "Small", (a, e) => ImportBackupFlow(), U.IcPhone);
-            bk.ToolTip = L.T("bk.import_d");
-            hw.Margin = new Thickness(0, 0, 8, 8); lg.Margin = new Thickness(0, 0, 8, 8); bk.Margin = new Thickness(0, 0, 8, 8);
-            more.Children.Add(bk); more.Children.Add(hw); more.Children.Add(lg);
-            sp.Children.Add(more);
-
-            // recent wallets
-            var recent = S.RecentWallets.Where(File.Exists).ToList();
-            if (recent.Count > 0)
-            {
-                var rs = new StackPanel();
-                rs.Children.Add(U.H2(L.T("start.recent")));
-                foreach (var f in recent)
-                {
-                    var file = f;
-                    var name = U.T(Path.GetFileNameWithoutExtension(f), 14, "Text", true);
-                    var path = U.T(f, 11, "Muted"); path.FontFamily = U.Mono; path.FlowDirection = FlowDirection.LeftToRight; path.TextTrimming = TextTrimming.CharacterEllipsis; path.TextWrapping = TextWrapping.NoWrap;
-                    if (L.Rtl) path.TextAlignment = TextAlignment.Right;
-                    var col = U.V(2, name, path);
-                    var arrow = U.T(L.T("start.open_btn"), 13, "Link", true);
-                    arrow.VerticalAlignment = VerticalAlignment.Center;
-                    arrow.Margin = new Thickness(12, 0, 0, 0);
-                    var row = new Button { Style = U.St("Row"), Padding = new Thickness(10, 8, 10, 8), Content = U.Columns("auto", Wrap(U.Icon(U.IcLock, 18), 12), "1*", col, "auto", arrow) };
-                    AutomationProperties.SetName(row, Path.GetFileName(f));
-                    row.Margin = new Thickness(-10, 8, -10, 0);
-                    row.Click += (a, b) => OpenWithPassword(file);
-                    rs.Children.Add(row);
-                }
-                var rc = U.Card(rs);
-                rc.Margin = new Thickness(0, 14, 0, 0);
-                sp.Children.Add(rc);
-            }
-
-            // languages + community
-            var foot = new WrapPanel { Margin = new Thickness(0, 22, 0, 0) };
-            for (int i = 0; i < L.Codes.Length; i++)
-            {
-                var code = L.Codes[i];
-                var b = U.Btn(L.Names[i], "Small", (a, e) => { if (code != L.Code) ApplyLanguage(code); });
-                b.Margin = new Thickness(0, 0, 8, 8);
-                if (code == L.Code) b.SetResourceReference(Control.BorderBrushProperty, "Accent");
-                foot.Children.Add(b);
-            }
-            sp.Children.Add(foot);
-            var links = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+            // community
+            var links = new WrapPanel { Margin = new Thickness(0, 20, 0, 0) };
             foreach (var l in new[] {
                 Tuple.Create("bytecoin.community", App.SiteLang), Tuple.Create(L.T("c.explorer"), App.ExplorerUrl),
                 Tuple.Create(L.T("c.web"), App.WebWalletUrl), Tuple.Create(L.T("c.miner"), App.MinerUrl), Tuple.Create("BCN P2P", App.P2PUrl),
@@ -130,14 +91,156 @@ namespace BcnWallet
                 links.Children.Add(t);
             }
             sp.Children.Add(links);
-            var ver = U.T(L.F("start.version", App.Version, NodeFiles.Version) + (WalletSettings.Portable ? " · " + L.T("start.portable") : ""), 11, "Muted");
+            var ver = U.T(L.F("start.version", App.Version, NodeFiles.Version) + (Chain.Test ? " · TESTNET" : "") + (WalletSettings.Portable ? " · " + L.T("start.portable") : ""), 11, "Muted");
             ver.Margin = new Thickness(0, 8, 0, 0);
             sp.Children.Add(ver);
 
             bodyHost.Children.Clear();
-            bodyHost.Children.Add(U.Scroll(new Border { Child = sp, HorizontalAlignment = HorizontalAlignment.Center }));
+            bodyHost.Children.Add(U.Scroll(new Border { Child = sp, MaxWidth = 944 }));
         }
 
+        // Opening, creating and importing need walletd: it is offered for download first if it is missing.
+        void WithNode(Action go) { if (!NodeFiles.Installed) DownloadNodeFlow(go); else go(); }
+
+        Button LanguageButton(bool withSystem)
+        {
+            int now = Array.IndexOf(L.Codes, L.Code);
+            bool sys = withSystem && S.Language == "system";
+            return U.DropButton(sys ? L.T("set.system") + " · " + L.Names[now] : L.Names[now], U.IcGlobe, L.T("set.language") + ": " + L.Names[now], () =>
+            {
+                var r = new List<U.MenuItem>();
+                Action<string, string> add = (name, code) => r.Add(new U.MenuItem { Text = name, Current = withSystem ? S.Language == code : L.Code == code,
+                    Click = () => { if (withSystem ? S.Language != code : L.Code != code) ApplyLanguage(code); } });
+                if (withSystem) add(L.T("set.system"), "system");
+                for (int i = 0; i < L.Codes.Length; i++) add(L.Names[i], L.Codes[i]);
+                return r;
+            });
+        }
+
+        // A clickable line: icon, title, an optional explanation under it.
+        Button StartRow(string icon, string title, string desc, Action click)
+        {
+            var t = U.T(title, 13, "Text", true);
+            var text = desc == null ? (UIElement)t : U.V(1, t, U.T(desc, 11, "Muted"));
+            t.VerticalAlignment = VerticalAlignment.Center;
+            var b = new Button { Style = U.St("Row"), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(-10, 2, -10, 0), Content = U.Columns("auto", Wrap(U.Icon(icon, 17), 12), "1*", text) };
+            AutomationProperties.SetName(b, title);
+            b.Click += (a, e) => click();
+            return b;
+        }
+
+        StackPanel CreateCard()
+        {
+            var ic = new ContentControl { Content = U.Icon(U.IcPlus, 20), Focusable = false, IsTabStop = false, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Foreground = new SolidColorBrush(Color.FromRgb(0x10, 0x1B, 0x28)) };
+            var box = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(8), Child = ic };
+            box.SetResourceReference(Border.BackgroundProperty, "Accent");
+            var title = U.H2(L.T("start.create")); title.VerticalAlignment = VerticalAlignment.Center;
+            var sp = new StackPanel();
+            sp.Children.Add(U.Columns("auto", Wrap(box, 14), "1*", title));
+            sp.Children.Add(Para(L.T("start.create_d"), "Muted", 12));
+            var go = U.Btn(L.T("b.create"), "Primary", (a, e) => WithNode(CreateFlow));
+            go.HorizontalAlignment = HorizontalAlignment.Left;
+            go.Margin = new Thickness(0, 18, 0, 0);
+            AutomationProperties.SetName(go, L.T("start.create"));
+            sp.Children.Add(go);
+            return sp;
+        }
+
+        StackPanel HaveWallet()
+        {
+            var sp = new StackPanel();
+            var h = U.H2(L.T("start.have")); h.Margin = new Thickness(0, 0, 0, 6);
+            sp.Children.Add(h);
+            sp.Children.Add(StartRow(U.IcKey, L.T("start.restore"), L.T("start.restore_d"), () => WithNode(RestoreFlow)));
+            sp.Children.Add(StartRow(U.IcFolder, L.T("start.open"), L.T("start.open_d"), () => WithNode(OpenFileFlow)));
+            sp.Children.Add(StartRow(U.IcPhone, L.T("bk.import_short"), L.T("bk.import_d"), ImportBackupFlow));
+            sp.Children.Add(StartRow(U.IcLock, L.T("start.import"), L.T("start.import_d"), () => WithNode(ImportFlow)));
+            sp.Children.Add(StartRow(U.IcShield, L.T("start.hw"), L.T("start.hw_d"), () => WithNode(HardwareFlow)));
+            return sp;
+        }
+
+        // Next to the list of wallets: the usual ways in sight, the rare ones one click away.
+        StackPanel OtherWallets()
+        {
+            var sp = new StackPanel();
+            var h = U.H2(L.T("start.other")); h.Margin = new Thickness(0, 0, 0, 6);
+            sp.Children.Add(h);
+            Func<string, string, string, Action, Button> row = (icon, title, tip, click) => { var b = StartRow(icon, title, null, click); b.ToolTip = tip; return b; };
+            sp.Children.Add(row(U.IcPlus, L.T("start.create"), L.T("start.create_d"), () => WithNode(CreateFlow)));
+            sp.Children.Add(row(U.IcKey, L.T("start.restore"), L.T("start.restore_d"), () => WithNode(RestoreFlow)));
+            sp.Children.Add(row(U.IcFolder, L.T("start.open"), L.T("start.open_d"), () => WithNode(OpenFileFlow)));
+            var rare = new StackPanel { Visibility = Visibility.Collapsed };
+            rare.Children.Add(row(U.IcPhone, L.T("bk.import_short"), L.T("bk.import_d"), ImportBackupFlow));
+            rare.Children.Add(row(U.IcLock, L.T("start.import"), L.T("start.import_d"), () => WithNode(ImportFlow)));
+            rare.Children.Add(row(U.IcShield, L.T("start.hw"), L.T("start.hw_d"), () => WithNode(HardwareFlow)));
+            rare.Children.Add(row(U.IcKey, L.T("start.legacy"), L.T("start.legacy_d"), () => WithNode(LegacyFlow)));
+            Button more = null;
+            more = StartRow(U.IcDown, L.T("start.more").TrimEnd(':', '：', ' ', '\u00A0', '\u202F'), null, () => { rare.Visibility = Visibility.Visible; more.Visibility = Visibility.Collapsed; });
+            sp.Children.Add(more);
+            sp.Children.Add(rare);
+            return sp;
+        }
+
+        StackPanel WalletList(List<string> files)
+        {
+            var rs = new StackPanel();
+            var h = U.H2(L.T("start.yours")); h.Margin = new Thickness(0, 0, 0, 6);
+            rs.Children.Add(h);
+            foreach (var f in files)
+            {
+                var file = f;
+                var arrow = U.T(L.T("start.open_btn"), 13, "Link", true);
+                arrow.VerticalAlignment = VerticalAlignment.Center;
+                arrow.Margin = new Thickness(12, 0, 0, 0);
+                var row = new Button { Style = U.St("Row"), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(-10, 0, 0, 0),
+                    Content = U.Columns("auto", Wrap(U.Icon(U.IcLock, 18), 12), "1*", U.V(2, U.T(Path.GetFileNameWithoutExtension(f), 14, "Text", true), U.PathText(f, 11)), "auto", arrow) };
+                AutomationProperties.SetName(row, Path.GetFileName(f));
+                row.Click += (a, b) => OpenWithPassword(file);
+                var dots = new Button { Style = U.St("Row"), Padding = new Thickness(7, 8, 7, 8), Margin = new Thickness(2, 0, -8, 0), Content = U.Icon(U.IcMore, 18), VerticalAlignment = VerticalAlignment.Center };
+                AutomationProperties.SetName(dots, L.T("start.actions") + ": " + Path.GetFileNameWithoutExtension(f));
+                dots.ToolTip = L.T("start.actions");
+                dots.Click += (a, b) => U.Menu(dots, new[] {
+                    new U.MenuItem { Text = L.T("set.open_folder"), Icon = U.IcFolder, Click = () => ShowFile(file) },
+                    new U.MenuItem { Text = L.T("start.forget"), Icon = U.IcTrash, Click = () => ForgetWallet(file) } });
+                var line = U.Columns("1*", row, "auto", dots);
+                line.Margin = new Thickness(0, 4, 0, 0);
+                rs.Children.Add(line);
+            }
+            return rs;
+        }
+
+        static void ShowFile(string file)
+        {
+            try { System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + file + "\""); } catch { }
+        }
+
+        // Takes the wallet off the start screen only: its file is not touched, so no password is asked.
+        void ForgetWallet(string file)
+        {
+            WrapPanel bp;
+            var sp = Dialog(L.T("start.forget"), Path.GetFileNameWithoutExtension(file), out bp);
+            var text = L.T("start.forget_text").Split(new[] { "{0}" }, StringSplitOptions.None);      // the path between them, on a line of its own
+            sp.Children.Add(Para(text[0].Trim(), "Text", 12));
+            var path = Para(file, "Muted", 6, 12); path.FontFamily = U.Mono; path.FlowDirection = FlowDirection.LeftToRight;
+            sp.Children.Add(path);
+            if (text.Length > 1) sp.Children.Add(Para(text[1].Trim(), "Text", 6));
+            if (HelloOn(file)) sp.Children.Add(Para(L.T("start.forget_hello"), "Text", 10));
+            var no = U.Btn(L.T("b.cancel"), "Secondary", (a, b) => CloseModal());
+            var yes = U.Btn(L.T("start.forget"), "Primary", (a, b) =>
+            {
+                S.RecentWallets.RemoveAll(p => string.Equals(p, file, StringComparison.OrdinalIgnoreCase));
+                if (string.Equals(S.LastWallet, file, StringComparison.OrdinalIgnoreCase)) S.LastWallet = "";
+                S.Save();
+                HelloOff(file);
+                CloseModal();
+                ShowStart();
+            });
+            no.Margin = new Thickness(0, 0, 10, 0);
+            bp.Children.Add(no); bp.Children.Add(yes);
+            sp.Children.Add(bp);
+            ShowModal(sp);
+        }
         static Border Wrap(UIElement e, double right)
         {
             return new Border { Child = e, Margin = new Thickness(0, 0, right, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -146,11 +249,46 @@ namespace BcnWallet
         void UpdateModeDesc()
         {
             if (modeDesc == null) return;
+            if (nodeChange != null) nodeChange.Visibility = S.NodeMode == "local" ? Visibility.Collapsed : Visibility.Visible;
             if (S.NodeMode != "local") { U.SetText(modeDesc, L.F("mode.remote_d", S.NodeChoice == "auto" ? L.T("nodes.auto") : S.NodeChoice)); return; }
             var t = L.F("mode.local_d", S.EffectiveBlockchainDir);
             long have = Disk.ChainSize(S.EffectiveBlockchainDir);
             if (have > (1L << 30)) t += "\n" + L.F("disk.have", Disk.Gb(have));
             U.SetText(modeDesc, t);
+        }
+
+        // The remote node can be chosen before the first connection too. Same list as in Settings (Pages2.cs);
+        // no node is contacted until "Check nodes" or "Add" is pressed.
+        void NodeChoiceFlow()
+        {
+            WrapPanel bp;
+            var sp = Dialog(L.T("set.remote"), null, out bp);
+            nodeBtns = modeBtns;            // a click on a row selects the remote mode there, which is the mode here
+            nodePick = S.NodeChoice;
+            nodeList = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+            sp.Children.Add(new ScrollViewer { Content = nodeList, MaxHeight = 290, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+            if (W.LastSurvey != null) foreach (var s in W.LastSurvey) nodeStatus[s.Url] = s;
+            RebuildNodeList();
+            remoteBox = U.Field("", L.T("nodes.add"));
+            var add = U.Btn(L.T("nodes.add_btn"), "Small", (a, e) => AddCustomNode(), U.IcPlus);
+            add.Margin = new Thickness(10, 0, 0, 0);
+            var row = U.Labeled(L.T("nodes.add"), U.Columns("1*", remoteBox, "auto", add), L.T("set.remote_hint"));
+            row.Margin = new Thickness(0, 12, 0, 0);
+            sp.Children.Add(row);
+            nodeApplyNote = U.T("", 12, "Muted"); nodeApplyNote.Margin = new Thickness(0, 10, 0, 0);
+            sp.Children.Add(nodeApplyNote);
+            var check = U.Btn(L.T("nodes.check"), "Secondary", (a, e) => SurveyNodes(), U.IcRefresh);
+            var no = U.Btn(L.T("b.cancel"), "Secondary", (a, e) => CloseModal());
+            var ok = U.Btn(L.T("b.save"), "Primary", (a, e) =>
+            {
+                S.NodeChoice = nodePick; W.Avoid.Clear(); S.Save();
+                CloseModal();
+                UpdateModeDesc();
+            });
+            check.Margin = new Thickness(0, 0, 10, 0); no.Margin = new Thickness(0, 0, 10, 0);
+            bp.Children.Add(check); bp.Children.Add(no); bp.Children.Add(ok);
+            sp.Children.Add(bp);
+            ShowModal(sp, true, 640);
         }
 
         // The blockchain folder to offer: the one already chosen, otherwise the official wallet's
@@ -262,11 +400,13 @@ namespace BcnWallet
         void OpenWithPassword(string file)
         {
             AskPassword(Path.GetFileName(file), L.T("open.password_text"), pw =>
-                DoOpen(new OpenRequest { Kind = OpenKind.Open, File = file, Password = pw }));
+                DoOpen(new OpenRequest { Kind = OpenKind.Open, File = file, Password = pw }), file);
         }
 
         void DoOpen(OpenRequest req)
         {
+            bool fromHello = passwordFromHello && req.Kind == OpenKind.Open;
+            DropHidden(); ResetMessages();
             ShowProgress(req.Kind == OpenKind.Open ? L.T("p.opening") : L.T("p.creating"),
                 S.NodeMode == "local" ? L.T("open.node_start") : L.F("open.remote", NodeLabel()));
             W.Progress += OnProgress;
@@ -283,10 +423,13 @@ namespace BcnWallet
                     Info(L.T("restore.done"), L.T("bk.restored"));
                 else if (req.Kind == OpenKind.Restore)
                     Info(L.T("restore.done"), L.T("restore.done_text"));
+                else if (!fromHello) OfferHello(W.File, W.Password);
             }, ex =>
             {
                 W.Progress -= OnProgress;
                 CloseModal();
+                // the password was changed elsewhere, or this is another wallet under the same name
+                if (fromHello && ex.Message == L.T("err.207")) { HelloOff(req.File); Error(L.T("hello.lost")); return; }
                 Error(Msg(ex));
             });
         }

@@ -2,7 +2,7 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · **Tiếng Việt** · [中文](README.zh.md)
 
-Ví máy tính cho Bytecoin (BCN). Ví chạy **có hoặc không cần tải blockchain**, giữ khóa trên máy của bạn, có giao diện tối và sáng, hỗ trợ tám ngôn ngữ. Có bản cài đặt và bản zip portable.
+Ví máy tính cho Bytecoin (BCN). Ví chạy **có hoặc không cần tải blockchain**, giữ khóa trên máy của bạn, có giao diện tối và sáng, hỗ trợ 20 ngôn ngữ. Có bản cài đặt và bản zip portable.
 
 Đây là dự án độc lập của cộng đồng Bytecoin, không liên quan đến những người sáng lập Bytecoin hay bcndev.
 
@@ -53,12 +53,17 @@ Chế độ nút đầy đủ cần một *thư mục dữ liệu* của bytecoi
 - Trang cộng đồng: liên kết tới [BCN Miner](https://github.com/bytecoinBCN-community/bcn-miner) với nút «sao chép địa chỉ của tôi để đào» một chạm, pool cộng đồng, trang web, trình khám phá, ví web, Telegram và GitHub.
 - Biểu tượng khay hệ thống với thông báo khoản nhận, khởi động cùng Windows, ẩn số tiền.
 - Trang **iOS · Android · Web**: chuyển ví sang [Amethyst Web Wallet](https://web.bytecoin.community) (trình duyệt hoặc ứng dụng trên iPhone/Android) bằng tệp mã hóa `.amwbackup` (24 từ và trạng thái ví, với mật khẩu riêng), và khôi phục tệp đó tại đây (màn hình bắt đầu → «Từ tệp .amwbackup»).
+- **Tin nhắn**: tin nhắn mã hóa tối đa 4096 byte, kèm hoặc không kèm số tiền. Chỉ người nhận đọc được tin nhắn, còn bạn đọc được các tin mình đã gửi. Một tin nhắn tốn ít nhất 100 BCN, trả cho thợ đào. Không ai xác minh người viết là ai.
+- **BCN ẩn** (beta): số dư thứ hai mà số tiền và người nhận không hiển thị trên blockchain. Nạp từ số dư chính, gửi tới địa chỉ `hl1…`, rút về bất kỳ địa chỉ BCN nào. Phí: nạp khoảng 50 BCN, chuyển ẩn khoảng 52,5, rút khoảng 10,5, cao hơn khi tiêu nhiều đồng cùng lúc; phí chính xác được hiển thị trước khi xác nhận. Số tiền rút là công khai. Khóa được tạo từ chính 24 từ đó; không hỗ trợ ví cũ, ví Ledger và ví chỉ xem.
+- **Windows Hello**: mở ví và xác nhận thanh toán bằng khuôn mặt, vân tay hoặc mã PIN Windows.
 
 ![Màn hình khởi động](docs/screenshots/start-dark.png)
 
 ## Bảo mật
 
-- walletd mã hóa tệp ví bằng mật khẩu của bạn. Mật khẩu và cụm từ được chuyển cho walletd qua đầu vào chuẩn (UTF-8), không bao giờ qua dòng lệnh, và giao diện không bao giờ ghi chúng ra đĩa. Khi ví đang mở, mật khẩu được giữ trong bộ nhớ chương trình để có thể kết nối lại sau khi bạn đổi cài đặt nút; «Đóng ví» sẽ xóa nó.
+- walletd mã hóa tệp ví bằng mật khẩu của bạn. Mật khẩu và cụm từ được chuyển cho walletd qua đầu vào chuẩn (UTF-8), không bao giờ qua dòng lệnh, và giao diện không bao giờ ghi chúng ra đĩa, trừ khi bạn bật Windows Hello (xem bên dưới). Khi ví đang mở, mật khẩu được giữ trong bộ nhớ chương trình để có thể kết nối lại sau khi bạn đổi cài đặt nút; «Đóng ví» sẽ xóa nó.
+- **Windows Hello** được đề nghị sau khi bạn mở ví bằng mật khẩu. Nếu đồng ý, mật khẩu được lưu trên máy này ở dạng mã hóa (AES-256-GCM) và Windows chỉ đưa khóa sau khi bạn xác nhận. Người biết mã PIN Windows và dùng được tài khoản Windows của bạn có thể lấy được mật khẩu bằng cách này, và từ đó cả 24 từ. Mật khẩu vẫn luôn dùng được; gỡ ví khỏi danh sách hoặc tắt Hello sẽ xóa bản đã lưu.
+- **BCN ẩn là giai đoạn thử nghiệm với tiền thật.** Một liên minh 2 trên 3 giữ các khoản nạp, mọi bên ký đều do một nhóm vận hành và chưa có kiểm toán độc lập: chỉ nên để số tiền nhỏ ở đó. Nút của lớp này tại `node.bytecoin.community` thấy địa chỉ IP của bạn và các giao dịch đã hoàn tất, nhưng không thấy khóa, số tiền hay đồng nào là của bạn.
 - walletd chỉ lắng nghe trên `127.0.0.1`, ở một cổng trống ngẫu nhiên, với mật khẩu HTTP ngẫu nhiên mới mỗi lần khởi động.
 - walletd và bytecoind chạy trong một Job Object: nếu ví đóng hoặc gặp sự cố, chúng dừng theo.
 - Giao diện không bao giờ gửi khóa của bạn đi đâu cả. Ở chế độ không có blockchain, nút từ xa nhận các yêu cầu giống như từ bất kỳ ví Bytecoin nào; quyền riêng tư giao dịch (chữ ký vòng, địa chỉ dùng một lần) do chính Bytecoin đảm bảo.
@@ -68,7 +73,7 @@ Chế độ nút đầy đủ cần một *thư mục dữ liệu* của bytecoi
 
 ## Ngôn ngữ
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Tám ngôn ngữ đầu trùng với bộ của [bytecoin.community](https://bytecoin.community); với các ngôn ngữ còn lại, liên kết tới trang web mở bản tiếng Anh. Tiếng Ả Rập, Ba Tư và Urdu dùng bố cục từ phải sang trái (địa chỉ, số tiền và đường dẫn vẫn từ trái sang phải). Cài đặt → Giao diện → Ngôn ngữ, hoặc các nút trên màn hình khởi động. «Hệ thống» theo ngôn ngữ giao diện Windows và dùng tiếng Anh nếu không có.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Tám ngôn ngữ đầu trùng với bộ của [bytecoin.community](https://bytecoin.community); với các ngôn ngữ còn lại, liên kết tới trang web mở bản tiếng Anh. Tiếng Ả Rập, Ba Tư và Urdu dùng bố cục từ phải sang trái (địa chỉ, số tiền và đường dẫn vẫn từ trái sang phải). Cài đặt → Giao diện → Ngôn ngữ, hoặc danh sách trên màn hình khởi động. «Hệ thống» theo ngôn ngữ giao diện Windows và dùng tiếng Anh nếu không có.
 
 Bản dịch nằm trong `src/lang/<mã>.txt` dưới dạng các dòng `khóa = văn bản` (`{0}` là chỗ giữ chỗ, `\n` là xuống dòng). Để sửa một bản dịch mà không cần biên dịch lại, đặt `<mã>.txt` vào thư mục `lang` cạnh `BCNWallet.exe`. Tiếng Ukraina và tiếng Anh được viết tay; các ngôn ngữ khác được dịch với sự hỗ trợ của máy, rất hoan nghênh người bản ngữ góp ý.
 
@@ -96,6 +101,7 @@ Mã nguồn là C# 5 cho trình biên dịch có sẵn trong .NET Framework (`cs
 - `src/Node.cs`: tiến trình dịch vụ nền, Job Object, tải gói lõi có kiểm tra SHA-256.
 - `src/Rpc.cs`: máy khách JSON-RPC, định dạng và đọc số tiền BCN.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs`: cửa sổ, màn hình khởi động, Tổng quan, Gửi, Nhận, Lịch sử, Sổ địa chỉ, Cộng đồng, Cài đặt.
+- `src/Hidden.cs`, `src/HiddenPage.cs`, `src/Messages.cs`, `src/BcnAddress.cs`, `src/Hello.cs`: BCN ẩn, tin nhắn, mã kiểm tra địa chỉ, Windows Hello. `hlnative.dll` là phần tính toán đường cong của lớp ẩn, dựng từ `tools/hlnative`; ví chỉ nạp nó khi SHA-256 đúng như mong đợi.
 - `src/Qr.cs`: bộ mã hóa mã QR.
 - `src/Theme.cs`, `src/Styles.xaml`, `src/Ui.cs`: hệ thống thiết kế từ canvas *Bytecoin Desktop Suite*, dùng chung với BCN Miner.
 - `setup/Setup.cs`: trình cài đặt và gỡ cài đặt.

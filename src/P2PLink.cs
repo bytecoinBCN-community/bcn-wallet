@@ -22,6 +22,7 @@ namespace BcnWallet
 
         public static void Write(string url, string auth, int pid, string address, string net, string walletFile)
         {
+            if (Chain.Test) return;     // the file belongs to the normal wallet, which may be running too
             try
             {
                 var dir = Path.GetDirectoryName(FilePath);
@@ -48,6 +49,7 @@ namespace BcnWallet
 
         public static void Remove()
         {
+            if (Chain.Test) return;
             try { if (File.Exists(FilePath)) File.Delete(FilePath); } catch { }
             try { if (File.Exists(FilePath + ".tmp")) File.Delete(FilePath + ".tmp"); } catch { }
         }

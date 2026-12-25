@@ -2,7 +2,7 @@
 
 **English** · [Українська](README.uk.md) · [Español](README.es.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [中文](README.zh.md)
 
-A desktop wallet for Bytecoin (BCN). It works **with or without downloading the blockchain**, keeps your keys on your computer, has dark and light themes and an interface in eight languages. It comes as an installer and as a portable zip.
+A desktop wallet for Bytecoin (BCN). It works **with or without downloading the blockchain**, keeps your keys on your computer, has dark and light themes and an interface in 20 languages. It comes as an installer and as a portable zip.
 
 This is an independent Bytecoin community project, not affiliated with the Bytecoin founders or bcndev.
 
@@ -56,6 +56,9 @@ Full-node mode needs a bytecoind *data folder* — the folder that contains the 
 - Tray icon with notifications about incoming payments, start with Windows, hide amounts.
 - **iOS · Android · Web** page: move the wallet to [Amethyst Web Wallet](https://web.bytecoin.community) (browser, or installed app on iPhone/Android) with an encrypted `.amwbackup` file, and restore such a file here (start screen → "From .amwbackup file").
 - **P2P exchange** page: what BCN P2P (the community's peer-to-peer exchange, a separate program) is, how a deal works, the warnings to read before trading, a button to start BCNP2P.exe, and the switch **Allow BCN P2P** (also in Settings).
+- **Messages**: encrypted messages up to 4096 bytes, sent with or without an amount. Only the recipient can read a message, and you the ones you sent. A message costs at least 100 BCN, paid to the miner. Nobody verifies who wrote it.
+- **Hidden BCN** (beta): a second balance whose amounts and recipients are not visible on the blockchain. Deposit from the main balance, send to `hl1…` addresses, withdraw to any BCN address. Fees: a deposit about 50 BCN, a hidden transfer about 52.5, a withdrawal about 10.5, more when many coins are spent at once; the exact fee is shown before you confirm. The amount of a withdrawal is public. The keys come from the same 24 words; old, Ledger and view-only wallets are not supported.
+- **Windows Hello**: open a wallet and confirm payments with your face, fingerprint or the Windows PIN.
 
 ### Phone and web: the `.amwbackup` file
 
@@ -73,7 +76,9 @@ The file follows the Amethyst Web Wallet format (`docs/amwbackup-format.md` in i
 
 ## Security
 
-- The wallet file is encrypted by walletd with your password. Passwords and the mnemonic are passed to walletd through its standard input (UTF-8), never on the command line, and are never written to disk by the GUI. While a wallet is open, its password stays in the program's memory so it can reconnect after you change node settings; "Close wallet" clears it.
+- The wallet file is encrypted by walletd with your password. Passwords and the mnemonic are passed to walletd through its standard input (UTF-8), never on the command line, and are never written to disk by the GUI, except when you turn on Windows Hello (see below). While a wallet is open, its password stays in the program's memory so it can reconnect after you change node settings; "Close wallet" clears it.
+- **Windows Hello** is offered after you open a wallet with its password. If you accept, the password is stored on this PC encrypted (AES-256-GCM), and Windows gives the key only after you confirm. Anyone who knows your Windows PIN and can use your Windows account can get the password this way, and with it the 24 words. The password always works too; removing the wallet from the list or turning Hello off erases the stored copy.
+- **Hidden BCN is a test stage with real coins.** A 2-of-3 federation holds the deposits, all its signers are run by one team, and there has been no independent audit: keep only small amounts there. The layer's node at `node.bytecoin.community` sees your IP address and finished transactions, not your keys, amounts or which coins are yours.
 - walletd listens only on `127.0.0.1`, on a free random port, with a new random HTTP password every start.
 - **Allow BCN P2P** is off by default and asks for the wallet password to turn on. While it is on and a wallet is open, walletd's address, HTTP password and process id are written to `%LOCALAPPDATA%\BCN Wallet\p2p-link.json` (access for the current Windows user only, no inherited rights); BCN P2P reads it and can then send from the wallet without asking here. The file is deleted when the wallet closes or the switch is turned off. Any program running under the same Windows account could read it, so turn it on only while trading.
 - walletd and bytecoind run in a Job Object: if the wallet closes or crashes, they stop with it.
@@ -84,7 +89,7 @@ The file follows the Amethyst Web Wallet format (`docs/amwbackup-format.md` in i
 
 ## Languages
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. The first eight are the same set as [bytecoin.community](https://bytecoin.community); with the others, links to the site open its English version. Arabic, Persian and Urdu use a right-to-left layout (addresses, amounts and paths stay left-to-right). Settings → Appearance → Language, or the buttons on the start screen. "System" follows the Windows UI language and falls back to English.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. The first eight are the same set as [bytecoin.community](https://bytecoin.community); with the others, links to the site open its English version. Arabic, Persian and Urdu use a right-to-left layout (addresses, amounts and paths stay left-to-right). Settings → Appearance → Language, or the list on the start screen. "System" follows the Windows UI language and falls back to English.
 
 Translations live in `src/lang/<code>.txt` as `key = text` lines (`{0}` is a placeholder, `\n` a line break). To fix a translation without rebuilding, put `<code>.txt` into a `lang` folder next to `BCNWallet.exe`. Ukrainian and English were written by hand; the others are machine-assisted, and reviews by native speakers are welcome.
 
@@ -112,6 +117,7 @@ The code is C# 5 for the compiler that ships with .NET Framework (`csc.exe`), WP
 - `src/Node.cs` — daemon processes, Job Object, download of the core archive with SHA-256 check.
 - `src/Rpc.cs` — JSON-RPC client, BCN amount formatting and parsing.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs` — window, start screen, Overview, Send, Receive, History, Address book, Community, Settings.
+- `src/Hidden.cs`, `src/HiddenPage.cs`, `src/Messages.cs`, `src/BcnAddress.cs`, `src/Hello.cs` — hidden BCN, messages, address checksum, Windows Hello. `hlnative.dll` is the curve arithmetic of the hidden layer, built from `tools/hlnative`; the wallet loads it only if its SHA-256 is the expected one.
 - `src/Qr.cs` — QR code encoder.
 - `src/Theme.cs`, `src/Styles.xaml`, `src/Ui.cs` — the design system from the *Bytecoin Desktop Suite* canvas, shared with BCN Miner.
 - `setup/Setup.cs` — the installer and uninstaller.

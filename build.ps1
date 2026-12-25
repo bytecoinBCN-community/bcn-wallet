@@ -9,9 +9,12 @@ $fw = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $csc = Join-Path $fw 'csc.exe'
 if (-not (Test-Path $csc)) { throw ".NET Framework 4.x compiler not found: $csc" }
 
-$refs = @('System.dll', 'System.Core.dll', 'System.Xaml.dll', 'System.Xml.dll', 'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll',
+$refs = @('System.dll', 'System.Core.dll', 'System.Numerics.dll', 'System.Xaml.dll', 'System.Xml.dll', 'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll',
           'WPF\PresentationFramework.dll', 'System.Web.Extensions.dll', 'System.Management.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll',
           'System.Windows.Forms.dll', 'System.Drawing.dll') | ForEach-Object { '/r:' + (Join-Path $fw $_) }
+# Windows Hello (src\Hello.cs): the descriptions of the Windows classes are a part of Windows 10 and 11
+$winmd = @('Windows.Foundation.winmd', 'Windows.Security.winmd', 'Windows.Storage.winmd') | ForEach-Object { '/r:' + (Join-Path $env:WINDIR "System32\WinMetadata\$_") }
+$winmd += '/r:' + (Join-Path $fw 'System.Runtime.dll')
 
 $obj = Join-Path $root 'obj'
 $dist = Join-Path $root 'dist'
@@ -29,11 +32,12 @@ $src = Get-ChildItem (Join-Path $root 'src') -Filter *.cs | ForEach-Object { $_.
 $langs = Get-ChildItem (Join-Path $root 'src\lang') -Filter *.txt | ForEach-Object { "/resource:$($_.FullName),BcnWallet.lang.$($_.Name)" }
 & $csc /nologo /target:winexe /platform:anycpu /optimize+ /utf8output /codepage:65001 `
     /out:"$dist\BCNWallet.exe" /win32icon:"$ico" /win32manifest:"$root\src\app.manifest" `
-    /resource:"$root\src\Styles.xaml,BcnWallet.Styles.xaml" $langs $refs $src
+    /resource:"$root\src\Styles.xaml,BcnWallet.Styles.xaml" $langs $refs $winmd $src
 if ($LASTEXITCODE -ne 0) { throw 'BCNWallet build failed' }
 
 # 3. side files; node binaries if they were fetched
 foreach ($f in @('get-node.ps1', 'LICENSE', 'COPYING') + (Get-ChildItem $root -Filter 'README*.md' | ForEach-Object Name)) { Copy-Item (Join-Path $root $f) $dist -Force }
+Copy-Item (Join-Path $root 'hlnative.dll') $dist -Force   # curve code of the hidden-amounts layer, see tools\hlnative
 $node = Join-Path $root 'node'
 if (Test-Path (Join-Path $node 'walletd.exe')) {
     New-Item -ItemType Directory -Force (Join-Path $dist 'node') | Out-Null
@@ -49,7 +53,7 @@ $version = (Get-Item "$dist\BCNWallet.exe").VersionInfo.ProductVersion
 $stage = Join-Path $obj 'release\BCNWallet'
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force $stage, "$stage\node" | Out-Null
-foreach ($f in @('BCNWallet.exe', 'get-node.ps1', 'LICENSE', 'COPYING') + (Get-ChildItem $dist -Filter 'README*.md' | ForEach-Object Name)) { Copy-Item (Join-Path $dist $f) $stage }
+foreach ($f in @('BCNWallet.exe', 'hlnative.dll', 'get-node.ps1', 'LICENSE', 'COPYING') + (Get-ChildItem $dist -Filter 'README*.md' | ForEach-Object Name)) { Copy-Item (Join-Path $dist $f) $stage }
 foreach ($f in 'walletd.exe', 'bytecoind.exe', 'README.txt') { Copy-Item (Join-Path $node $f) "$stage\node" }
 
 $rel = Join-Path $root 'release'

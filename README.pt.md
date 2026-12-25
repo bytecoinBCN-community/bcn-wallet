@@ -2,7 +2,7 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · **Português** · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [中文](README.zh.md)
 
-Uma carteira de computador para Bytecoin (BCN). Funciona **com ou sem baixar a blockchain**, guarda as suas chaves no seu computador, tem temas escuro e claro e interface em oito idiomas. Vem como instalador e como zip portátil.
+Uma carteira de computador para Bytecoin (BCN). Funciona **com ou sem baixar a blockchain**, guarda as suas chaves no seu computador, tem temas escuro e claro e interface em 20 idiomas. Vem como instalador e como zip portátil.
 
 Este é um projeto independente da comunidade Bytecoin, sem ligação com os fundadores do Bytecoin nem com a bcndev.
 
@@ -53,12 +53,17 @@ O modo nó completo precisa de uma *pasta de dados* do bytecoind, a que contém 
 - Página da comunidade: link para o [BCN Miner](https://github.com/bytecoinBCN-community/bcn-miner) com «copiar meu endereço para minerar» num clique, o pool da comunidade, o site, o explorador, a carteira web, o Telegram e o GitHub.
 - Ícone na bandeja com avisos de pagamentos recebidos, iniciar com o Windows e ocultar valores.
 - Página **iOS · Android · Web**: leve a carteira para a [Amethyst Web Wallet](https://web.bytecoin.community) (navegador ou app no iPhone/Android) com um arquivo criptografado `.amwbackup` (as 24 palavras e o estado da carteira, com senha própria), e restaure esse arquivo aqui (tela inicial → «De arquivo .amwbackup»).
+- **Mensagens**: mensagens criptografadas de até 4096 bytes, com ou sem valor. Só o destinatário pode ler uma mensagem, e você as que enviou. Uma mensagem custa pelo menos 100 BCN, pagos ao minerador. Ninguém verifica quem a escreveu.
+- **BCN ocultos** (beta): um segundo saldo cujos valores e destinatários não aparecem na blockchain. Deposite a partir do saldo principal, envie para endereços `hl1…` e saque para qualquer endereço BCN. Taxas: um depósito cerca de 50 BCN, uma transferência oculta cerca de 52,5, um saque cerca de 10,5, mais quando muitas moedas são gastas de uma vez; a taxa exata aparece antes da confirmação. O valor de um saque é público. As chaves vêm das mesmas 24 palavras; carteiras antigas, Ledger e somente leitura não são suportadas.
+- **Windows Hello**: abra uma carteira e confirme pagamentos com o rosto, a impressão digital ou o PIN do Windows.
 
 ![Tela inicial](docs/screenshots/start-dark.png)
 
 ## Segurança
 
-- O walletd criptografa o arquivo da carteira com a sua senha. Senhas e a mnemônica são passadas ao walletd pela entrada padrão (UTF-8), nunca pela linha de comando, e a interface nunca as grava em disco. Enquanto a carteira está aberta, a senha fica na memória do programa para que ele possa reconectar depois que você mudar as configurações do nó; «Fechar carteira» a apaga.
+- O walletd criptografa o arquivo da carteira com a sua senha. Senhas e a mnemônica são passadas ao walletd pela entrada padrão (UTF-8), nunca pela linha de comando, e a interface nunca as grava em disco, exceto se você ativar o Windows Hello (veja abaixo). Enquanto a carteira está aberta, a senha fica na memória do programa para que ele possa reconectar depois que você mudar as configurações do nó; «Fechar carteira» a apaga.
+- O **Windows Hello** é oferecido depois que você abre uma carteira com a senha. Se aceitar, a senha fica guardada neste PC criptografada (AES-256-GCM) e o Windows só entrega a chave após a sua confirmação. Quem souber o seu PIN do Windows e puder usar a sua conta do Windows pode obter assim a senha e, com ela, as 24 palavras. A senha também funciona sempre; remover a carteira da lista ou desativar o Hello apaga a cópia guardada.
+- **BCN ocultos é uma fase de teste com moedas reais.** Uma federação 2 de 3 guarda os depósitos, uma única equipe opera todos os signatários e não houve auditoria independente: mantenha ali só valores pequenos. O nó da camada em `node.bytecoin.community` vê o seu endereço IP e as transações prontas, mas não as suas chaves, valores nem quais moedas são suas.
 - O walletd escuta só em `127.0.0.1`, numa porta livre aleatória, com uma nova senha HTTP aleatória a cada início.
 - O walletd e o bytecoind rodam dentro de um Job Object: se a carteira fechar ou travar, eles param junto.
 - A interface nunca envia as suas chaves a lugar algum. No modo sem blockchain, o nó remoto recebe as mesmas requisições que de qualquer carteira Bytecoin; a privacidade das transações (assinaturas em anel, endereços de uso único) é garantida pelo próprio Bytecoin.
@@ -68,7 +73,7 @@ O modo nó completo precisa de uma *pasta de dados* do bytecoind, a que contém 
 
 ## Idiomas
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Os oito primeiros são o mesmo conjunto de [bytecoin.community](https://bytecoin.community); com os demais, os links para o site abrem a versão em inglês. Árabe, persa e urdu usam layout da direita para a esquerda (endereços, valores e caminhos continuam da esquerda para a direita). Configurações → Aparência → Idioma, ou os botões da tela inicial. «Sistema» segue o idioma do Windows e, na falta dele, usa inglês.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Os oito primeiros são o mesmo conjunto de [bytecoin.community](https://bytecoin.community); com os demais, os links para o site abrem a versão em inglês. Árabe, persa e urdu usam layout da direita para a esquerda (endereços, valores e caminhos continuam da esquerda para a direita). Configurações → Aparência → Idioma, ou a lista da tela inicial. «Sistema» segue o idioma do Windows e, na falta dele, usa inglês.
 
 As traduções ficam em `src/lang/<código>.txt` como linhas `chave = texto` (`{0}` é um marcador e `\n` uma quebra de linha). Para corrigir uma tradução sem recompilar, coloque `<código>.txt` numa pasta `lang` ao lado do `BCNWallet.exe`. Ucraniano e inglês foram escritos à mão; os outros idiomas foram traduzidos com ajuda de máquina, e revisões de falantes nativos são bem-vindas.
 
@@ -96,6 +101,7 @@ O código é C# 5 para o compilador que vem com o .NET Framework (`csc.exe`), WP
 - `src/Node.cs`: processos dos daemons, Job Object, download do arquivo do núcleo com verificação SHA-256.
 - `src/Rpc.cs`: cliente JSON-RPC, formatação e leitura de valores em BCN.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs`: janela, tela inicial, Visão geral, Enviar, Receber, Histórico, Catálogo, Comunidade, Configurações.
+- `src/Hidden.cs`, `src/HiddenPage.cs`, `src/Messages.cs`, `src/BcnAddress.cs`, `src/Hello.cs`: BCN ocultos, mensagens, soma de verificação de endereços, Windows Hello. `hlnative.dll` é a aritmética de curva da camada oculta, compilada a partir de `tools/hlnative`; a carteira só a carrega se o SHA-256 for o esperado.
 - `src/Qr.cs`: codificador de QR code.
 - `src/Theme.cs`, `src/Styles.xaml`, `src/Ui.cs`: o sistema de design do canvas *Bytecoin Desktop Suite*, compartilhado com o BCN Miner.
 - `setup/Setup.cs`: o instalador e desinstalador.

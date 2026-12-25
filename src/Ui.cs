@@ -92,6 +92,95 @@ namespace BcnWallet
             return t;
         }
 
+        public const string IcMore = "M5 12h.01M12 12h.01M19 12h.01";
+        public const string IcDown = "M6 9l6 6 6-6";
+
+        // Text for a plain Run: without the direction marks that L.F puts around values (SetText handles them itself).
+        public static string NoMarks(string s) { return s.Replace("\u200E", "").Replace("\u202D", "").Replace("\u202C", ""); }
+
+        // A file path in at most max characters, shortened in the middle: the disk and the file name stay readable.
+        public static string MidPath(string path, int max)
+        {
+            if (string.IsNullOrEmpty(path) || path.Length <= max) return path;
+            var parts = path.Split('\\');
+            string file = parts[parts.Length - 1];
+            int lead = path.StartsWith(@"\\") ? Math.Min(4, parts.Length - 1) : 1;      // \\server\share or C:
+            string root = string.Join("\\", parts, 0, lead), tail = "\\" + file;
+            const string gap = "\\…";
+            if (root.Length + gap.Length + tail.Length > max)
+            {
+                int room = Math.Max(8, max - root.Length - gap.Length - 2);     // even the name is too long: keep its two ends
+                return file.Length <= room ? root + gap + tail : root + gap + "\\" + file.Substring(0, room - room / 2) + "…" + file.Substring(file.Length - room / 2);
+            }
+            int from = lead, to = parts.Length - 2;
+            bool front = false;     // the folder next to the file first, then one from each side
+            while (from <= to)
+            {
+                string add = "\\" + parts[front ? from : to];
+                if (root.Length + gap.Length + tail.Length + add.Length > max) break;
+                if (front) { root += add; from++; } else { tail = add + tail; to--; }
+                front = !front;
+            }
+            return root + gap + tail;
+        }
+
+        // A path on one line, shortened to the width it gets; the whole path is in the tooltip.
+        public static TextBlock PathText(string path, double size)
+        {
+            var t = T(path, size, "Muted");
+            t.FontFamily = Mono; t.FlowDirection = FlowDirection.LeftToRight; t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis;
+            if (L.Rtl) t.TextAlignment = TextAlignment.Right;
+            t.ToolTip = path;
+            AutomationProperties.SetName(t, path);
+            t.SizeChanged += (a, b) => { if (b.WidthChanged) t.Text = MidPath(path, (int)(b.NewSize.Width / (size * 0.6))); };
+            return t;
+        }
+
+        public class MenuItem { public string Text, Icon; public Action Click; public bool Current; }
+
+        static FrameworkElement menuAnchor; static DateTime menuClosed;
+
+        // A small list that drops down from a button, in the colours of the theme. Arrows, Enter and Esc work.
+        public static void Menu(FrameworkElement anchor, IEnumerable<MenuItem> items)
+        {
+            if (menuAnchor == anchor && (DateTime.UtcNow - menuClosed).TotalMilliseconds < 250) return;     // the click that closed it
+            var win = Window.GetWindow(anchor);
+            var list = new StackPanel();
+            System.Windows.Input.KeyboardNavigation.SetDirectionalNavigation(list, System.Windows.Input.KeyboardNavigationMode.Cycle);
+            var scroll = new ScrollViewer { Content = list, MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+            var box = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(4), Child = scroll, MinWidth = Math.Max(170, anchor.ActualWidth) };
+            box.SetResourceReference(Border.BackgroundProperty, "Card");
+            box.SetResourceReference(Border.BorderBrushProperty, "InputLine");
+            if (win != null) { TextElement.SetFontFamily(box, win.FontFamily); box.FlowDirection = win.FlowDirection; box.Language = win.Language; }
+            var pop = new Popup { PlacementTarget = anchor, Placement = PlacementMode.Bottom, VerticalOffset = 4, StaysOpen = false, AllowsTransparency = true, Child = box };
+            Button focus = null;
+            foreach (var i in items)
+            {
+                var it = i;
+                var text = T(it.Text, 13, it.Current ? "Accent" : "Text", it.Current);
+                text.VerticalAlignment = VerticalAlignment.Center;
+                var b = new Button { Style = St("Row"), Padding = new Thickness(10, 7, 14, 7), Content = it.Icon == null ? (UIElement)text : H(10, Icon(it.Icon, 16), text) };
+                AutomationProperties.SetName(b, it.Text);
+                b.Click += (x, y) => { pop.IsOpen = false; it.Click(); };
+                if (focus == null || it.Current) focus = b;
+                list.Children.Add(b);
+            }
+            box.PreviewKeyDown += (x, y) => { if (y.Key == System.Windows.Input.Key.Escape) { pop.IsOpen = false; anchor.Focus(); y.Handled = true; } };
+            pop.Closed += (x, y) => { menuAnchor = anchor; menuClosed = DateTime.UtcNow; };
+            pop.Opened += (x, y) => { if (focus != null) { focus.Focus(); focus.BringIntoView(); } };
+            pop.IsOpen = true;
+        }
+
+        // A button that shows the current choice and drops a list down.
+        public static Button DropButton(string text, string icon, string accessibleName, Func<IEnumerable<MenuItem>> items)
+        {
+            var t = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center };
+            var b = new Button { Style = St("Small"), Content = icon == null ? H(8, t, Icon(IcDown, 14)) : H(8, Icon(icon, 16), t, Icon(IcDown, 14)) };
+            AutomationProperties.SetName(b, accessibleName);
+            b.Click += (x, y) => Menu(b, items());
+            return b;
+        }
+
         public static Style St(string key) { return (Style)Application.Current.FindResource(key); }
 
         public static TextBlock T(string text, double size, string fg, bool bold = false)

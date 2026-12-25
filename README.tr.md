@@ -2,7 +2,7 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Português](README.pt.md) · **Türkçe** · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [中文](README.zh.md)
 
-Bytecoin (BCN) için bir masaüstü cüzdanı. **Blok zinciri indirilerek ya da indirilmeden** çalışır, anahtarlarınızı bilgisayarınızda tutar, koyu ve açık temaları ve sekiz dilde arayüzü vardır. Kurulum dosyası ve taşınabilir zip olarak gelir.
+Bytecoin (BCN) için bir masaüstü cüzdanı. **Blok zinciri indirilerek ya da indirilmeden** çalışır, anahtarlarınızı bilgisayarınızda tutar, koyu ve açık temaları ve 20 dilde arayüzü vardır. Kurulum dosyası ve taşınabilir zip olarak gelir.
 
 Bu, Bytecoin topluluğunun bağımsız bir projesidir; Bytecoin kurucuları ve bcndev ile bağlantısı yoktur.
 
@@ -53,12 +53,17 @@ Tam düğüm modu bir bytecoind *veri klasörüne*, yani `blockchain` alt klasö
 - Topluluk sayfası: tek tıkla «madencilik için adresimi kopyala» ile [BCN Miner](https://github.com/bytecoinBCN-community/bcn-miner) bağlantısı, topluluk havuzu, site, gezgin, web cüzdanı, Telegram ve GitHub.
 - Gelen ödeme bildirimleriyle sistem tepsisi simgesi, Windows ile başlatma, tutarları gizleme.
 - **iOS · Android · Web** sayfası: cüzdanı şifreli bir `.amwbackup` dosyasıyla (24 kelime ve cüzdan durumu, kendi parolasıyla) [Amethyst Web Wallet](https://web.bytecoin.community)'a (tarayıcı veya iPhone/Android uygulaması) taşıyın ve böyle bir dosyayı burada geri yükleyin (başlangıç ekranı → «.amwbackup dosyasından»).
+- **Mesajlar**: tutarlı ya da tutarsız gönderilebilen, 4096 bayta kadar şifreli mesajlar. Bir mesajı yalnızca alıcı, gönderdiklerinizi ayrıca siz okuyabilirsiniz. Bir mesaj en az 100 BCN tutar ve madenciye ödenir. Mesajı kimin yazdığını kimse doğrulamaz.
+- **Gizli BCN** (beta): tutarları ve alıcıları blok zincirinde görünmeyen ikinci bir bakiye. Ana bakiyeden yatırın, `hl1…` adreslerine gönderin, herhangi bir BCN adresine çekin. Ücretler: yatırma yaklaşık 50 BCN, gizli transfer yaklaşık 52,5, çekme yaklaşık 10,5; aynı anda çok sayıda coin harcanırsa daha fazla. Kesin ücret onaydan önce gösterilir. Çekilen tutar herkese açıktır. Anahtarlar aynı 24 kelimeden gelir; eski, Ledger ve salt izleme cüzdanları desteklenmez.
+- **Windows Hello**: cüzdanı yüzünüz, parmak iziniz veya Windows PIN'i ile açın ve ödemeleri böyle onaylayın.
 
 ![Başlangıç ekranı](docs/screenshots/start-dark.png)
 
 ## Güvenlik
 
-- Cüzdan dosyası walletd tarafından parolanızla şifrelenir. Parolalar ve anımsatıcı walletd'ye standart girdisi (UTF-8) üzerinden aktarılır, asla komut satırında değil, ve arayüz bunları asla diske yazmaz. Bir cüzdan açıkken, düğüm ayarlarını değiştirdikten sonra yeniden bağlanabilmek için parolası programın belleğinde kalır; «Cüzdanı kapat» onu siler.
+- Cüzdan dosyası walletd tarafından parolanızla şifrelenir. Parolalar ve anımsatıcı walletd'ye standart girdisi (UTF-8) üzerinden aktarılır, asla komut satırında değil, ve arayüz bunları asla diske yazmaz; tek istisna Windows Hello'yu açmanızdır (aşağıya bakın). Bir cüzdan açıkken, düğüm ayarlarını değiştirdikten sonra yeniden bağlanabilmek için parolası programın belleğinde kalır; «Cüzdanı kapat» onu siler.
+- **Windows Hello**, cüzdanı parolayla açtıktan sonra önerilir. Kabul ederseniz parola bu bilgisayarda şifreli olarak saklanır (AES-256-GCM) ve Windows anahtarı ancak siz onayladıktan sonra verir. Windows PIN'inizi bilen ve Windows hesabınızı kullanabilen biri bu yolla parolayı, onunla da 24 kelimeyi elde edebilir. Parola da her zaman çalışır; cüzdanı listeden kaldırmak veya Hello'yu kapatmak saklanan kopyayı siler.
+- **Gizli BCN, gerçek paralarla yürütülen bir deneme aşamasıdır.** Yatırılanları 2/3 imzalı bir federasyon tutar, tüm imzacıları tek bir ekip çalıştırır ve bağımsız bir denetim yapılmamıştır: orada yalnızca küçük tutarlar bulundurun. Katmanın `node.bytecoin.community` adresindeki düğümü IP adresinizi ve tamamlanmış işlemleri görür; anahtarlarınızı, tutarları veya hangi coinlerin sizin olduğunu görmez.
 - walletd yalnızca `127.0.0.1` üzerinde, rastgele boş bir portta ve her başlangıçta yeni rastgele bir HTTP parolasıyla dinler.
 - walletd ve bytecoind bir Job Object içinde çalışır: cüzdan kapanır ya da çökerse onlar da durur.
 - Arayüz anahtarlarınızı hiçbir yere göndermez. Blok zinciri olmadan çalışan modda uzak düğüm, herhangi bir Bytecoin cüzdanından gelenlerle aynı istekleri alır; işlem gizliliğini (halka imzaları, tek kullanımlık adresler) Bytecoin'in kendisi sağlar.
@@ -68,7 +73,7 @@ Tam düğüm modu bir bytecoind *veri klasörüne*, yani `blockchain` alt klasö
 
 ## Diller
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. İlk sekizi [bytecoin.community](https://bytecoin.community) ile aynı set; diğerlerinde siteye giden bağlantılar İngilizce sürümü açar. Arapça, Farsça ve Urduca sağdan sola düzen kullanır (adresler, tutarlar ve yollar soldan sağa kalır). Ayarlar → Görünüm → Dil ya da başlangıç ekranındaki düğmeler. «Sistem», Windows arayüz dilini izler; yoksa İngilizceye döner.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. İlk sekizi [bytecoin.community](https://bytecoin.community) ile aynı set; diğerlerinde siteye giden bağlantılar İngilizce sürümü açar. Arapça, Farsça ve Urduca sağdan sola düzen kullanır (adresler, tutarlar ve yollar soldan sağa kalır). Ayarlar → Görünüm → Dil ya da başlangıç ekranındaki liste. «Sistem», Windows arayüz dilini izler; yoksa İngilizceye döner.
 
 Çeviriler `src/lang/<kod>.txt` içinde `anahtar = metin` satırları olarak durur (`{0}` bir yer tutucu, `\n` satır sonu). Yeniden derlemeden bir çeviriyi düzeltmek için `<kod>.txt` dosyasını `BCNWallet.exe`'nin yanındaki `lang` klasörüne koyun. Ukraynaca ve İngilizce elle yazıldı; diğer diller makine desteğiyle çevrildi, ana dili konuşanların düzeltmeleri memnuniyetle karşılanır.
 
@@ -96,6 +101,7 @@ Kod, .NET Framework ile gelen derleyici (`csc.exe`) için C# 5'tir; arayüzü ko
 - `src/Node.cs`: arka plan süreçleri, Job Object, çekirdek arşivinin SHA-256 kontrollü indirilmesi.
 - `src/Rpc.cs`: JSON-RPC istemcisi, BCN tutarlarının biçimlendirilmesi ve okunması.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs`: pencere, başlangıç ekranı, Genel bakış, Gönder, Al, Geçmiş, Adres defteri, Topluluk, Ayarlar.
+- `src/Hidden.cs`, `src/HiddenPage.cs`, `src/Messages.cs`, `src/BcnAddress.cs`, `src/Hello.cs`: gizli BCN, mesajlar, adres sağlama toplamı, Windows Hello. `hlnative.dll`, gizli katmanın eğri aritmetiğidir ve `tools/hlnative` içinden derlenir; cüzdan onu yalnızca SHA-256 değeri beklenenle aynıysa yükler.
 - `src/Qr.cs`: QR kodu kodlayıcısı.
 - `src/Theme.cs`, `src/Styles.xaml`, `src/Ui.cs`: *Bytecoin Desktop Suite* tuvalindeki tasarım sistemi, BCN Miner ile ortak.
 - `setup/Setup.cs`: kurulum ve kaldırma programı.

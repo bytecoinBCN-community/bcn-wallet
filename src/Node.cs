@@ -15,7 +15,6 @@ namespace BcnWallet
 {
     // walletd.exe and bytecoind.exe: the community build of bytecoin 3.5.1 (bcndev code plus the community patches,
     // LGPL-3.0, same consensus rules, same files and databases as the official 3.5.1).
-    // TODO before publishing: ZipUrl and SourceUrl must exist (the v3.5.1-p5 release with its source).
     // They live in "node\" next to BCNWallet.exe. If they are missing, the wallet downloads the release archive
     // and installs it only when the SHA-256 of the archive and of both programs match the values pinned below.
     public static class NodeFiles

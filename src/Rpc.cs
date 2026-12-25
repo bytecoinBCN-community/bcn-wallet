@@ -78,7 +78,15 @@ namespace BcnWallet
         {
             object v;
             if (d == null || !d.TryGetValue(k, out v) || v == null) return 0;
-            try { return Convert.ToInt64(v, CultureInfo.InvariantCulture); } catch { return 0; }
+            try { return Convert.ToInt64(v, CultureInfo.InvariantCulture); }
+            catch (OverflowException)
+            {
+                // beyond 2^63 (more than half of all BCN in one number): the largest value, never a silent zero
+                if (v is decimal) return (decimal)v > 0 ? long.MaxValue : long.MinValue;
+                if (v is double) return (double)v > 0 ? long.MaxValue : long.MinValue;
+                return 0;
+            }
+            catch { return 0; }
         }
 
         public static string Str(Dictionary<string, object> d, string k)
@@ -151,11 +159,31 @@ namespace BcnWallet
             atomic = 0;
             if (text == null) return false;
             var t = text.Replace(" ", "").Replace(" ", "").Replace(" ", "").Replace("_", "").Trim();
-            if (t.IndexOf(',') >= 0 && t.IndexOf('.') < 0) t = t.Replace(',', '.');
-            else t = t.Replace(",", "");
             if (t.Length == 0) return false;
-            var parts = t.Split('.');
-            if (parts.Length > 2) return false;
+            // Which of "." and "," is the decimal mark: with both, the last one ("1,000.50" and "1.000,50" are both
+            // 1000.50); a single "." always (as this program writes amounts); a single "," too, except "1,000",
+            // which is a thousand for some and one for others: refused rather than guessed. Several of the same kind
+            // are thousands groups.
+            int dot = t.LastIndexOf('.'), comma = t.LastIndexOf(',');
+            int cut = -1;
+            if (dot >= 0 && comma >= 0) cut = Math.Max(dot, comma);
+            else if (dot >= 0) { if (t.IndexOf('.') == dot) cut = dot; }
+            else if (comma >= 0 && t.IndexOf(',') == comma)
+            {
+                if (t.Length - comma - 1 == 3 && comma >= 1 && comma <= 3 && t[0] != '0') return false;
+                cut = comma;
+            }
+            string head = cut < 0 ? t : t.Substring(0, cut);
+            if (cut >= 0 && head.IndexOf(t[cut]) >= 0) return false;
+            if (head.IndexOf('.') >= 0 || head.IndexOf(',') >= 0)
+            {
+                if (head.IndexOf('.') >= 0 && head.IndexOf(',') >= 0) return false;
+                var groups = head.Split('.', ',');
+                if (groups[0].Length < 1 || groups[0].Length > 3) return false;
+                for (int i = 1; i < groups.Length; i++) if (groups[i].Length != 3) return false;
+                head = string.Concat(groups);
+            }
+            var parts = cut < 0 ? new[] { head } : new[] { head, t.Substring(cut + 1) };
             foreach (var p in parts) foreach (char c in p) if (c < '0' || c > '9') return false;
             if (parts[0].Length == 0 && (parts.Length < 2 || parts[1].Length == 0)) return false;
             string frac = parts.Length > 1 ? parts[1] : "";

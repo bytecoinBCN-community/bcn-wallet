@@ -52,6 +52,7 @@ namespace BcnWallet
             p2pSyncing = false;
         }
 
+        Button p2pRun;      // "Download" while the program is not found
         FrameworkElement BuildP2P()
         {
             var sp = Page();
@@ -67,7 +68,7 @@ namespace BcnWallet
             p2pApp.Margin = new Thickness(0, 10, 0, 0);
             acc.Children.Add(p2pApp);
             var appBtns = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
-            var run = U.Btn(L.T("p2p.run"), "Primary", (a, b) => RunP2P(), U.IcPlay);
+            var run = p2pRun = U.Btn(L.T("p2p.run"), "Primary", (a, b) => RunP2P(), U.IcPlay);
             run.Margin = new Thickness(0, 0, 10, 8);
             var folder = U.Btn(L.T("p2p.where"), "Secondary", (a, b) => Info(L.T("p2p.where"), L.F("p2p.where_text", P2PCandidates()[0], P2PCandidates()[2])), U.IcFolder);
             folder.Margin = new Thickness(0, 0, 10, 8);
@@ -120,6 +121,7 @@ namespace BcnWallet
         {
             if (p2pState == null) return;
             var exe = FindP2P();
+            U.SetBtnText(p2pRun, L.T(exe != null ? "p2p.run" : "p2p.get"), exe != null ? U.IcPlay : U.IcDownload);
             p2pApp.Text = exe != null ? L.F("p2p.app_found", exe) : L.T("p2p.app_missing");
             bool open = W.IsOpen && W.Info != null;
             bool linked = S.AllowP2P && open && File.Exists(P2PLink.FilePath);
@@ -148,7 +150,7 @@ namespace BcnWallet
         void RunP2P()
         {
             var exe = FindP2P();
-            if (exe == null) { Info(L.T("p2p.where"), L.T("p2p.app_missing") + "\n\n" + L.F("p2p.where_text", P2PCandidates()[0], P2PCandidates()[2])); return; }
+            if (exe == null) { U.OpenUrl(App.P2PUrl); return; }
             try { Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe) }); }
             catch (Exception ex) { Error(ex.Message); }
         }

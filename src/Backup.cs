@@ -116,7 +116,7 @@ namespace BcnWallet
             else throw new Exception(L.T("bk.newer_format"));
             if (w == null || J.Str(w, "mnemonic").Length == 0) throw new Exception(L.T("bk.unknown_format"));
             var net = J.Str(p, "net");
-            if (net.Length > 0 && net != "main") throw new Exception(L.F("bk.other_net", net));
+            if ((net.Length > 0 ? net : "main") != Chain.Name) throw new Exception(L.F("bk.other_net", net));
             if (c.Version == 2 && J.Str(w, "type") != "amethyst") throw new Exception(L.T("bk.not_amethyst"));
             c.Mnemonic = J.Str(w, "mnemonic");
             c.MnemonicPassword = J.Str(w, "mnemonic_password");
@@ -147,7 +147,7 @@ namespace BcnWallet
 
         // ------------------------------------------------------------------ AES-256-GCM through Windows CNG
         // .NET Framework 4.8 has no AesGcm class; bcrypt.dll has had GCM since Windows Vista.
-        static class Gcm
+        internal static class Gcm
         {
             [StructLayout(LayoutKind.Sequential)]
             struct AuthInfo

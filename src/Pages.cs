@@ -46,8 +46,8 @@ namespace BcnWallet
         FrameworkElement BuildOverview()
         {
             var sp = Page();
-            var recv = U.Btn(L.T("nav.receive"), "Secondary", (a, b) => Go(2), U.IcReceive);
-            var send = U.Btn(L.T("nav.send"), "Primary", (a, b) => Go(1), U.IcSend);
+            var recv = U.Btn(L.T("nav.receive"), "Secondary", (a, b) => Go(PgReceive), U.IcReceive);
+            var send = U.Btn(L.T("nav.send"), "Primary", (a, b) => Go(PgSend), U.IcSend);
             recv.Margin = new Thickness(12, 0, 0, 0); send.Margin = new Thickness(12, 0, 0, 0);
             if (W.Info != null && W.Info.ViewOnly) send.IsEnabled = false;
             sp.Children.Add(U.Columns("1*", U.H1(L.T("nav.overview")), "auto", recv, "auto", send));
@@ -124,7 +124,7 @@ namespace BcnWallet
 
             // recent transactions
             var rc = new StackPanel();
-            var all = U.ActionLink(L.T("ov.all"), () => Go(3), 13);
+            var all = U.ActionLink(L.T("ov.all"), () => Go(PgHistory), 13);
             var rh = U.Columns("1*", U.H2(L.T("ov.recent")), "auto", all);
             rh.Margin = new Thickness(20, 16, 20, 14);
             rc.Children.Add(rh);
@@ -210,6 +210,12 @@ namespace BcnWallet
         string TxTitle(TxItem t)
         {
             if (t.Coinbase) return L.T("tx.mined");
+            if (t.Messages.Count > 0) return TxTitle0(t) + " · " + L.T("msg.one");
+            return TxTitle0(t);
+        }
+
+        string TxTitle0(TxItem t)
+        {
             if (t.Net >= 0)
             {
                 var n = t.PaymentId.Length > 0 ? " · ID " + t.PaymentId.Substring(0, 8) + "…" : "";
@@ -282,17 +288,19 @@ namespace BcnWallet
             if (t.Net < 0 && t.Counterparty != null) rows.Add(Tuple.Create(L.T("tx.to"), t.Counterparty, true));
             if (t.Net >= 0 && t.ToOurAddress != null && W.Info != null && t.ToOurAddress != W.Info.FirstAddress) rows.Add(Tuple.Create(L.T("tx.to_ours"), t.ToOurAddress, true));
             if (t.PaymentId.Length > 0) rows.Add(Tuple.Create(L.T("tx.pid"), t.PaymentId, true));
+            foreach (var m in t.Messages) rows.Add(Tuple.Create(L.T("msg.card_title"), CleanText(m.Text), false));
             foreach (var r in rows)
             {
                 var k = U.T(r.Item1, 12, "Muted");
                 var v = new TextBox { Text = r.Item2, IsReadOnly = true, BorderThickness = new Thickness(0), Background = Brushes.Transparent, TextWrapping = TextWrapping.Wrap, FontSize = 13 };
                 v.SetResourceReference(Control.ForegroundProperty, "Text");
-                if (r.Item3) v.FontFamily = U.Mono; v.FlowDirection = FlowDirection.LeftToRight;
+                if (r.Item3) { v.FontFamily = U.Mono; v.FlowDirection = FlowDirection.LeftToRight; }
                 var line = U.V(2, k, v);
                 line.Margin = new Thickness(0, 10, 0, 0);
                 sp.Children.Add(line);
             }
             var ex = U.Btn(L.T("tx.explorer"), "Secondary", (a, e) => U.OpenUrl(App.TxUrl(t.Hash)), U.IcExternal);
+            if (Chain.Test) ex.Visibility = Visibility.Collapsed;   // the explorer shows the main network
             var cp = U.Btn(L.T("tx.copy_hash"), "Secondary", (a, e) => { Copy(t.Hash); Toast(L.T("toast.copied")); }, U.IcCopy);
             var ok = U.Btn(L.T("b.close"), "Primary", (a, e) => CloseModal());
             ex.Margin = new Thickness(0, 0, 10, 0); cp.Margin = new Thickness(0, 0, 10, 0);
@@ -369,7 +377,7 @@ namespace BcnWallet
                 {
                     go.IsEnabled = true;
                     U.SetText(result, L.F("proof.valid", Amount.Format(J.Long(res, "amount")), J.Str(res, "address"), J.Str(res, "transaction_hash"),
-                        J.Str(res, "message").Length > 0 ? J.Str(res, "message") : "—"));
+                        J.Str(res, "message").Length > 0 ? CleanText(J.Str(res, "message")) : "—"));
                     result.SetResourceReference(TextBlock.ForegroundProperty, "Good");
                 }, ex =>
                 {
@@ -405,6 +413,7 @@ namespace BcnWallet
         CheckBox sendSubtract;
         TextBlock sendAvail, sendErr, sendFeeHint;
 
+        static bool IsBcn(string a) { return RxAddress.IsMatch(a) && BcnAddress.ChecksumOk(a); }
         static readonly Regex RxAddress = new Regex("^(bcn[1-9A-HJ-NP-Za-km-z]{90,110}|2[1-9A-HJ-NP-Za-km-z]{94})$");
         static readonly Regex RxPid = new Regex("^[0-9a-fA-F]{64}$");
 
@@ -433,6 +442,9 @@ namespace BcnWallet
             var pl = U.Labeled(L.T("s.pid"), sendPid, L.T("s.pid_hint"));
             pl.Margin = new Thickness(0, 16, 0, 0);
             form.Children.Add(pl);
+            var mf = MessageFields() as StackPanel;
+            mf.Margin = new Thickness(0, 16, 0, 0);
+            form.Children.Add(mf);
             var fl = U.T(L.T("s.fee"), 12, "Muted");
             fl.Margin = new Thickness(0, 16, 0, 5);
             form.Children.Add(fl);
@@ -532,24 +544,36 @@ namespace BcnWallet
             sendErr.Text = "";
             var addr = sendAddr.Text.Trim();
             var pid = sendPid.Text.Trim();
-            long amount;
-            if (!RxAddress.IsMatch(addr)) { sendErr.Text = L.T("s.bad_addr"); sendAddr.Focus(); return; }
+            var message = OutgoingMessage();
+            long amount = 0;
+            if (Hl.LooksLikeAddress(addr)) { OfferHiddenPay(addr); return; }
+            if (IsFederation(addr)) { sendErr.Text = L.T("hl.fed_address"); return; }
+            if (!IsBcn(addr)) { sendErr.Text = L.T("s.bad_addr"); sendAddr.Focus(); return; }
             if (W.Info != null && addr == W.Info.FirstAddress) { sendErr.Text = L.T("s.self"); return; }
-            if (!Amount.TryParse(sendAmount.Text, out amount) || amount <= 0) { sendErr.Text = L.T("s.bad_amount"); sendAmount.Focus(); return; }
+            bool onlyMessage = message.Length > 0 && sendAmount.Text.Trim().Length == 0;    // amount 0: only the fee is paid
+            if (!onlyMessage && (!Amount.TryParse(sendAmount.Text, out amount) || amount <= 0)) { sendErr.Text = L.T("s.bad_amount"); sendAmount.Focus(); return; }
             if (pid.Length > 0 && !RxPid.IsMatch(pid)) { sendErr.Text = L.T("s.bad_pid"); sendPid.Focus(); return; }
             if (snap != null && !snap.Synced) { sendErr.Text = L.T("s.not_synced"); return; }
             bool subtract = sendSubtract.IsChecked == true;
+            int bytes = System.Text.Encoding.UTF8.GetByteCount(message);
+            if (bytes > MessageMax) { sendErr.Text = L.F("msg.too_long", bytes, MessageMax); return; }
+            if (onlyMessage && subtract) { sendErr.Text = L.T("msg.subtract_zero"); return; }
+            if (message.Length > 0 && snap != null && (subtract ? Math.Max(amount, MessageMinFee) : amount + MessageMinFee) > snap.Spendable)
+            { sendErr.Text = L.F("msg.no_funds", Amount.Format(MessageMinFee), Amount.Format(snap.Spendable)); return; }
             long fpb = FeePerByte(snap);
             int anon = S.Anonymity;
             ShowProgress(L.T("s.preparing"), L.T("s.preparing_text"));
             Dictionary<string, object> res = null;
-            Run(() => res = W.CreateTx(addr, amount, pid, fpb, subtract, anon), () =>
+            Run(() => res = W.CreateTx(addr, amount, pid, fpb, subtract, anon, message), () =>
             {
                 CloseModal();
                 var tx = J.Obj(res, "transaction");
                 long fee = J.Long(tx, "fee");
                 long sent = subtract ? amount - fee : amount;
-                ConfirmSend(addr, sent, fee, pid, J.Str(res, "binary_transaction"), J.Str(tx, "hash"));
+                var bin = J.Str(res, "binary_transaction");
+                // the official core drops the text silently: the finished transaction must be at least as long as the message
+                if (message.Length > 0 && (fee < MessageMinFee || J.Str(tx, "extra").Length / 2 < bytes)) { sendErr.Text = L.T("msg.need_core"); return; }
+                ConfirmSend(addr, sent, fee, pid, bin, J.Str(tx, "hash"), message);
             }, ex =>
             {
                 CloseModal();
@@ -563,7 +587,7 @@ namespace BcnWallet
             });
         }
 
-        void ConfirmSend(string addr, long amount, long fee, string pid, string binary, string hash)
+        void ConfirmSend(string addr, long amount, long fee, string pid, string binary, string hash, string message)
         {
             WrapPanel bp;
             var sp = Dialog(L.T("s.confirm"), L.T("s.confirm_text"), out bp);
@@ -575,10 +599,11 @@ namespace BcnWallet
                 Tuple.Create(L.T("s.total"), Amount.Format(amount + fee) + " BCN", false),
                 Tuple.Create(L.T("s.anon"), S.Anonymity.ToString(CultureInfo.InvariantCulture), false) };
             if (pid.Length > 0) rows.Add(Tuple.Create(L.T("tx.pid"), pid, true));
+            if (message.Length > 0) rows.Add(Tuple.Create(L.T("msg.card_title"), message.Length > 600 ? message.Substring(0, 600) + "…" : message, false));
             foreach (var r in rows)
             {
                 var v = U.T(r.Item2, r.Item1 == L.T("s.total") ? 18 : 13, "Text", r.Item1 == L.T("s.total"));
-                if (r.Item3) v.FontFamily = U.Mono; v.FlowDirection = FlowDirection.LeftToRight;
+                if (r.Item3) { v.FontFamily = U.Mono; v.FlowDirection = FlowDirection.LeftToRight; }
                 var line = U.V(2, U.T(r.Item1, 12, "Muted"), v);
                 line.Margin = new Thickness(0, 12, 0, 0);
                 sp.Children.Add(line);
@@ -587,19 +612,29 @@ namespace BcnWallet
             var go = U.Btn(L.T("s.send_now"), "Primary", (a, e) =>
             {
                 CloseModal();
-                ShowProgress(L.T("s.sending"), L.T("s.sending_text"));
-                Run(() => W.SendTx(binary), () =>
+                ConfirmPayment(() =>
                 {
-                    CloseModal();
-                    sendAddr.Text = ""; sendAmount.Text = ""; sendPid.Text = ""; sendSubtract.IsChecked = false;
-                    SentDialog(hash, addr, pid);
-                }, ex => { CloseModal(); Error(L.T("s.send_failed") + "\n" + Msg(ex)); });
+                    ShowProgress(L.T("s.sending"), L.T("s.sending_text"));
+                    Run(() => W.SendTx(binary, hash), () =>
+                    {
+                        CloseModal();
+                        sendAddr.Text = ""; sendAmount.Text = ""; sendPid.Text = ""; sendMsg.Text = ""; sendSubtract.IsChecked = false;
+                        SentDialog(hash, addr, pid);
+                    }, ex => { CloseModal(); Error(ex is SendUnknownException ? ex.Message : L.T("s.send_failed") + "\n" + Msg(ex)); });
+                });
             }, U.IcSend);
             go.IsDefault = true;
             no.Margin = new Thickness(0, 0, 10, 0);
             bp.Children.Add(no); bp.Children.Add(go);
             sp.Children.Add(bp);
             ShowModal(sp, true, 600);
+        }
+
+        // A hidden address in the ordinary send form: offer to pay it from the main balance.
+        void OfferHiddenPay(string addr)
+        {
+            var amount = sendAmount.Text;
+            Confirm(L.T("hl.pay"), L.T("hl.pay_offer"), L.T("hl.pay_button"), () => OpenHidden(() => HiddenForm("in", addr, amount, null, true)));
         }
 
         void SentDialog(string hash, string addr, string pid)
@@ -616,9 +651,10 @@ namespace BcnWallet
                 bp.Children.Add(save);
             }
             var ex = U.Btn(L.T("tx.explorer"), "Secondary", (a, e) => U.OpenUrl(App.TxUrl(hash)), U.IcExternal);
+            if (Chain.Test) ex.Visibility = Visibility.Collapsed;
             ex.Margin = new Thickness(0, 0, 10, 0);
             bp.Children.Add(ex);
-            var ok = U.Btn(L.T("b.ok"), "Primary", (a, e) => { CloseModal(); Go(0); });
+            var ok = U.Btn(L.T("b.ok"), "Primary", (a, e) => { CloseModal(); Go(PgOverview); });
             ok.IsDefault = true;
             bp.Children.Add(ok);
             sp.Children.Add(bp);

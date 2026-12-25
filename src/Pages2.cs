@@ -52,7 +52,7 @@ namespace BcnWallet
                     var p = U.T("Payment ID " + c.PaymentId, 11, "Muted"); p.FontFamily = U.Mono; p.FlowDirection = FlowDirection.LeftToRight; p.TextTrimming = TextTrimming.CharacterEllipsis; p.TextWrapping = TextWrapping.NoWrap;
                     info.Children.Add(p);
                 }
-                var send = U.Btn(L.T("nav.send"), "Small", (a, b) => { Go(1); sendAddr.Text = cc.Address; sendPid.Text = cc.PaymentId ?? ""; sendAmount.Focus(); }, U.IcSend);
+                var send = U.Btn(L.T("nav.send"), "Small", (a, b) => { Go(PgSend); sendAddr.Text = cc.Address; sendPid.Text = cc.PaymentId ?? ""; sendAmount.Focus(); }, U.IcSend);
                 var edit = U.Btn(L.T("c.edit"), "Small", (a, b) => EditContact(cc, false));
                 var copy = new Button { Style = U.St("Small"), Width = 32, Padding = new Thickness(0), Content = U.Icon(U.IcCopy, 16), ToolTip = L.T("b.copy_addr") };
                 AutomationProperties.SetName(copy, L.T("b.copy_addr"));
@@ -90,7 +90,7 @@ namespace BcnWallet
             {
                 var n = name.Text.Trim(); var ad = addr.Text.Trim(); var p = pid.Text.Trim();
                 if (n.Length == 0) { err.Text = L.T("c.need_name"); return; }
-                if (!RxAddress.IsMatch(ad)) { err.Text = L.T("s.bad_addr"); return; }
+                if (!IsBcn(ad)) { err.Text = L.T("s.bad_addr"); return; }
                 if (p.Length > 0 && !RxPid.IsMatch(p)) { err.Text = L.T("s.bad_pid"); return; }
                 c.Name = n; c.Address = ad; c.PaymentId = p;
                 if (isNew) S.Contacts.Add(c);
@@ -180,7 +180,7 @@ namespace BcnWallet
         }
 
         // ---------------------------------------------------------------- Settings
-        RadioButton[] themeBtns, langBtns, nodeBtns;
+        RadioButton[] themeBtns, nodeBtns;
         TextBox remoteBox, chainBox, logBox;
         TextBlock nodeApplyNote;
 
@@ -194,11 +194,9 @@ namespace BcnWallet
             look.Children.Add(U.H2(L.T("set.look")));
             var ll = U.T(L.T("set.language"), 12, "Muted"); ll.Margin = new Thickness(0, 12, 0, 5);
             look.Children.Add(ll);
-            var langLabels = new List<string> { L.T("set.system") };
-            var langValues = new List<string> { "system" };
-            for (int i = 0; i < L.Codes.Length; i++) { langLabels.Add(L.Names[i]); langValues.Add(L.Codes[i]); }
-            look.Children.Add(U.Segmented("lang", langLabels.ToArray(), langValues.ToArray(), S.Language,
-                v => { if (v != S.Language) Dispatcher.BeginInvoke(new Action(() => ApplyLanguage(v))); }, out langBtns, 3));
+            var lb = LanguageButton(true);
+            lb.HorizontalAlignment = HorizontalAlignment.Left;
+            look.Children.Add(lb);
             var tl = U.T(L.T("set.theme"), 12, "Muted"); tl.Margin = new Thickness(0, 18, 0, 5);
             look.Children.Add(tl);
             look.Children.Add(U.Segmented("theme", new[] { L.T("set.system"), L.T("set.dark"), L.T("set.light") }, new[] { "system", "dark", "light" }, S.Theme,
@@ -212,6 +210,7 @@ namespace BcnWallet
             // The same switch is on the P2P exchange page (P2PPage.cs).
             var c4 = P2PSwitch(L.T("set.p2p"), L.T("set.p2p_hint"));
             foreach (var c in new[] { c1, c2, c3, c4 }) { c.Margin = new Thickness(0, 14, 0, 0); run.Children.Add(c); }
+            AddHelloSwitches(run);
             var row1 = U.Columns("1*", U.Card(look), 14, null, "1*", U.Card(run));
             row1.Margin = new Thickness(0, 18, 0, 0);
             sp.Children.Add(row1);
@@ -260,6 +259,7 @@ namespace BcnWallet
             node.Children.Add(nodeApplyNote);
             var apply = U.Btn(L.T("set.apply"), "Primary", (a, b) => ApplyNode());
             apply.HorizontalAlignment = HorizontalAlignment.Left;
+            if (Chain.Test) { apply.IsEnabled = false; addBtn.IsEnabled = false; c2.IsEnabled = false; }     // the test copy has one fixed node and no autostart
             apply.Margin = new Thickness(0, 12, 0, 0);
             node.Children.Add(apply);
             var bin = U.T(L.F("set.binaries", NodeFiles.Version, NodeFiles.Dir), 11, "Muted");
@@ -270,7 +270,7 @@ namespace BcnWallet
             // wallet
             var wal = new StackPanel();
             wal.Children.Add(U.H2(L.T("set.wallet")));
-            var wf = U.T(W.File ?? "", 12, "Muted"); wf.FontFamily = U.Mono; wf.FlowDirection = FlowDirection.LeftToRight; wf.Margin = new Thickness(0, 8, 0, 0);
+            var wf = U.PathText(W.File ?? "", 12); wf.Margin = new Thickness(0, 8, 0, 0);
             wal.Children.Add(wf);
             var wb = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
             var b1 = U.Btn(W.Info != null && W.Info.Type == "legacy" ? L.T("set.show_keys") : L.T("set.show_words"), "Secondary", (a, b) => ShowSecretFlow(), U.IcKey);
@@ -331,9 +331,12 @@ namespace BcnWallet
             if (nodeList == null) return;
             nodeList.Children.Clear();
             nodeList.Children.Add(NodeRow("auto", L.T("nodes.auto"), L.T("nodes.auto_d"), null, false));
-            foreach (var k in Nodes.Known) nodeList.Children.Add(NodeRow(k.Url, k.Name, L.T(k.Operator) + " · " + k.Url, Status(k.Url), false));
-            foreach (var c in S.CustomNodes) nodeList.Children.Add(NodeRow(c, c.Replace("https://", "").Replace("http://", ""), L.T("nodes.op_custom") + " · " + c, Status(c), true));
+            foreach (var k in Nodes.Known) nodeList.Children.Add(NodeRow(k.Url, k.Name, L.T(k.Operator) + " · " + Ltr(k.Url), Status(k.Url), false));
+            foreach (var c in S.CustomNodes) nodeList.Children.Add(NodeRow(c, c.Replace("https://", "").Replace("http://", ""), L.T("nodes.op_custom") + " · " + Ltr(c), Status(c), true));
         }
+
+        // Arabic, Persian, Urdu: keeps a node address in one left-to-right piece.
+        static string Ltr(string s) { return L.Rtl ? "\u200E\u202D" + s + "\u202C\u200E" : s; }
 
         NodeStatus Status(string url) { NodeStatus s; return nodeStatus.TryGetValue(url, out s) ? s : null; }
 
@@ -346,7 +349,7 @@ namespace BcnWallet
                 : st.Verdict == "behind" ? L.F("nodes.behind", Num(st.Height))
                 : st.Verdict == "fork" ? L.T("nodes.fork")
                 : st.Verdict == "nowallet" ? L.T("nodes.nowallet") : L.T("nodes.down");
-            var t = U.T(title, 14, "Text", true);
+            var t = U.T(value == "auto" ? title : Ltr(title), 14, "Text", true);
             var s2 = U.T(sub, 11, "Muted"); s2.TextTrimming = TextTrimming.CharacterEllipsis; s2.TextWrapping = TextWrapping.NoWrap;
             var stt = U.T(text, 12, st == null ? "Muted" : st.Verdict == "ok" ? "Good" : st.Verdict == "behind" ? "Warn" : "Bad");
             stt.VerticalAlignment = VerticalAlignment.Center; stt.Margin = new Thickness(10, 0, 0, 0);
@@ -404,7 +407,7 @@ namespace BcnWallet
             {
                 foreach (var s in res) nodeStatus[s.Url] = s;
                 var me = res.FirstOrDefault(x => x.Url == u);
-                nodeApplyNote.Text = me != null && me.Verdict == "ok" ? L.T("nodes.added_ok") : L.T("nodes.added_bad");
+                nodeApplyNote.Text = me == null || me.Verdict != "ok" ? L.T("nodes.added_bad") : pages == null ? L.F("nodes.ok", me.Ms, Num(me.Height)) : L.T("nodes.added_ok");   // no "apply" button on the start screen
                 RebuildNodeList();
             }, ex => nodeApplyNote.Text = Msg(ex));
         }
@@ -447,6 +450,55 @@ namespace BcnWallet
             };
             if (mode == "local") ConfirmLocalMode(chain, apply, () => { });
             else apply();
+        }
+
+        // ---------------------------------------------------------------- Windows Hello switches (for the wallet open now)
+
+        CheckBox helloOpen, helloSend;
+        bool helloSyncing, helloReady;
+
+        void AddHelloSwitches(StackPanel sp)
+        {
+            helloOpen = U.Switch(L.T("hello.unlock"), L.T("hello.unlock_hint"), false, v => { if (!helloSyncing) ToggleHelloOpen(v); });
+            helloSend = U.Switch(L.T("hello.send"), L.T("hello.send_hint"), false, v => { if (!helloSyncing) ToggleHelloSend(v); });
+            var none = U.T("", 12, "Muted"); none.Margin = new Thickness(0, 4, 0, 0);
+            helloOpen.Margin = new Thickness(0, 14, 0, 0); helloSend.Margin = new Thickness(0, 14, 0, 0);
+            sp.Children.Add(helloOpen); sp.Children.Add(none); sp.Children.Add(helloSend);
+            helloReady = false;
+            SyncHelloSwitches();
+            bool ok = false;
+            Run(() => ok = Hello.Available(), () => { helloReady = ok; none.Text = ok ? "" : L.T("hello.none"); SyncHelloSwitches(); }, null);
+        }
+
+        // The switches always show what is stored; a change is stored only after it was confirmed.
+        void SyncHelloSwitches()
+        {
+            if (helloOpen == null) return;
+            bool on = W.File != null && HelloOn(W.File);
+            helloSyncing = true;
+            helloOpen.IsChecked = on; helloOpen.IsEnabled = helloReady || on;
+            helloSend.IsChecked = on && S.HelloSend; helloSend.IsEnabled = on;
+            helloSyncing = false;
+        }
+
+        void ToggleHelloOpen(bool on)
+        {
+            SyncHelloSwitches();
+            var file = W.File;
+            // while payments are confirmed too, switching off needs the same confirmation
+            if (!on) { ConfirmPayment(() => { HelloDecline(file); HelloOff(file); }, "Windows Hello"); return; }
+            AskPassword(L.T("hello.unlock"), L.T("hello.turn_on"), pw =>
+            {
+                if (pw != W.Password) { Error(L.T("err.207")); return; }
+                HelloTurnOn(file, pw);
+            });
+        }
+
+        void ToggleHelloSend(bool on)
+        {
+            SyncHelloSwitches();
+            Action set = () => { S.HelloSend = on; S.Save(); SyncHelloSwitches(); };
+            if (on) set(); else ConfirmPayment(set, "Windows Hello");
         }
 
         void ShowSecretFlow()
@@ -506,7 +558,13 @@ namespace BcnWallet
                 p0.Clear(); p1.Clear(); p2.Clear();
                 CloseModal();
                 ShowProgress(L.T("set.change_pw"), L.T("set.change_pw_wait"));
-                Run(() => W.ChangePassword(o, n), () => { CloseModal(); Info(L.T("set.change_pw"), L.T("set.change_pw_done")); }, ex => { CloseModal(); Error(Msg(ex)); });
+                Run(() => W.ChangePassword(o, n), () =>
+                {
+                    CloseModal();
+                    bool hello = HelloOn(W.File);
+                    if (hello) HelloOff(W.File);    // the stored password is the old one
+                    Info(L.T("set.change_pw"), L.T("set.change_pw_done") + (hello ? "\n\n" + L.T("hello.lost") : ""));
+                }, ex => { CloseModal(); Error(Msg(ex)); });
             });
             ok.IsDefault = true;
             no.Margin = new Thickness(0, 0, 10, 0);

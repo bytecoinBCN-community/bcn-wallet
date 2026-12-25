@@ -21,13 +21,13 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("BCN Wallet")]
 [assembly: AssemblyCompany("Bytecoin Community")]
 [assembly: AssemblyCopyright("Bytecoin Community, LGPL-3.0")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
-[assembly: AssemblyInformationalVersion("1.3.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyInformationalVersion("1.4.0")]
 
 static class Setup
 {
-    const string Version = "1.3.0";
+    const string Version = "1.4.0";
     const string AppName = "BCN Wallet";
     const string Exe = "BCNWallet.exe";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\BCNWallet";
@@ -203,7 +203,7 @@ static class Setup
         if (!silent && MessageBox.Show(S["un_ask"], AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
         try { WaitForApp(dir, silent); } catch { return 1; }
         // program files only; a "data" folder (portable use of the install dir) is left alone
-        foreach (var name in new[] { Exe, "get-node.ps1", "LICENSE", "COPYING" }) TryDelete(Path.Combine(dir, name));
+        foreach (var name in new[] { Exe, "hlnative.dll", "get-node.ps1", "LICENSE", "COPYING" }) TryDelete(Path.Combine(dir, name));
         foreach (var f in Directory.GetFiles(dir, "README*.md")) TryDelete(f);
         try { if (Directory.Exists(Path.Combine(dir, "node"))) Directory.Delete(Path.Combine(dir, "node"), true); } catch { }
         TryDelete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk"));

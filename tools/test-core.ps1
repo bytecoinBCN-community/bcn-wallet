@@ -4,7 +4,8 @@
 # 2. the wallet's own download installs a good archive and refuses a wrong archive or a wrong program
 # 3. a wallet cache synchronised by 3.5.1 is continued by the new walletd and the other way round (mainnet, remote node)
 # 4. the new bytecoind starts on mainnet with an empty folder and downloads blocks (peers outgoing only, loopback binds)
-param([string]$Version = '1.3.0', [Parameter(Mandatory = $true)][string]$OldNode, [Parameter(Mandatory = $true)][string]$CoreZip, [int]$CommitWait = 150)
+param([string]$Version = '1.3.0', [Parameter(Mandatory = $true)][string]$OldNode, [Parameter(Mandatory = $true)][string]$CoreZip, [int]$CommitWait = 150,
+      [ValidateSet('all', 'download', 'cache', 'chain')][string]$Part = 'all')   # parts 2, 3 and 4 may run at the same time; part 1 always runs
 $ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = New-Object Text.UTF8Encoding $false
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -33,6 +34,7 @@ try {
   Check 'portable has the data folder, the installer has not' ((Test-Path "$T\portable\BCNWallet\data") -and -not (Test-Path "$T\payload\data"))
   Check 'program version' ((Get-Item "$T\portable\BCNWallet\BCNWallet.exe").VersionInfo.ProductVersion -eq $Version -and (Get-Item "$rel-setup.exe").VersionInfo.ProductVersion -eq $Version)
 
+  if ($Part -in 'all', 'download') {
   # 2: the same sources, only the address points to a local server
   $port = Free; New-Item -ItemType Directory "$T\src", "$T\www", "$T\inst" | Out-Null; Copy-Item "$g\src\*.cs" "$T\src"
   Copy-Item $CoreZip "$T\www\good.zip"; $b = [IO.File]::ReadAllBytes($CoreZip); $b[5000] = $b[5000] -bxor 1; [IO.File]::WriteAllBytes("$T\www\badzip.zip", $b)
@@ -41,7 +43,8 @@ try {
   $srv = Start-Job -ArgumentList $port, "$T\www" { param($port, $www) $h = New-Object Net.HttpListener; $h.Prefixes.Add("http://127.0.0.1:$port/"); $h.Start(); while ($true) { $c = $h.GetContext(); $d = [IO.File]::ReadAllBytes("$www$($c.Request.Url.LocalPath)"); $c.Response.ContentLength64 = $d.Length; $c.Response.OutputStream.Write($d, 0, $d.Length); $c.Response.Close() } }
   Start-Sleep 3
   $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-  $refs = 'System.dll', 'System.Core.dll', 'System.Xaml.dll', 'System.Xml.dll', 'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll', 'System.Web.Extensions.dll', 'System.Management.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll', 'System.Windows.Forms.dll', 'System.Drawing.dll' | % { "/r:$fw\$_" }
+  $refs = 'System.dll', 'System.Core.dll', 'System.Numerics.dll', 'System.Runtime.dll', 'System.Xaml.dll', 'System.Xml.dll', 'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll', 'System.Web.Extensions.dll', 'System.Management.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll', 'System.Windows.Forms.dll', 'System.Drawing.dll' | % { "/r:$fw\$_" }
+  $refs += 'Windows.Foundation.winmd', 'Windows.Security.winmd', 'Windows.Storage.winmd' | % { "/r:$env:WINDIR\System32\WinMetadata\$_" }   # as in build.ps1
   $langs = Get-ChildItem "$g\src\lang\*.txt" | % { "/resource:$($_.FullName),BcnWallet.lang.$($_.Name)" }
   foreach ($case in 'badzip', 'badexe', 'good') {
     $t2 = [regex]::Replace($node, 'ZipUrl = "[^"]+"', "ZipUrl = `"http://127.0.0.1:$port/$case.zip`"")
@@ -58,7 +61,9 @@ try {
     Check "$case leaves no partial files" (-not (Get-ChildItem "$T\inst\*.part"))
   }
   Stop-Job $srv; Remove-Job $srv -Force
+  }
 
+  if ($Part -in 'all', 'cache') {
   # 3
   $new = "$T\portable\BCNWallet\node"
   $mn = ((& "$new\walletd.exe" --create-mnemonic) | ? { $_.Trim().Split(' ').Count -ge 24 } | select -Last 1).Trim()
@@ -73,16 +78,20 @@ try {
     if (-not $ok) { Get-Content "$T\w$port.out", "$T\w$port.err" -Tail 6 }
     if (-not $first) { Check "wallet cache: $($step[0]) did not start over" ($start -ge $prev) "previous program stopped at $prev" }
     $prev = $s.top_block_height; if ($ok) { $addr += (Rpc $port 'get_addresses').addresses[0] }; $first = $false
-    Start-Sleep $CommitWait   # walletd 3.5.1 saves its cache every 111 s, a shorter run starts over (official build too)
+    if ($step[0] -ne '3.5.1 after new') { Start-Sleep $CommitWait }   # walletd 3.5.1 saves its cache every 111 s, a shorter run starts over (official build too)
     $p.Kill(); $null = $p.WaitForExit(8000)
   }
   Check 'the same address from both programs' ($addr.Count -eq 3 -and ($addr | select -Unique).Count -eq 1)
+  }
 
+  if ($Part -in 'all', 'chain') {
   # 4
+  $new = "$T\portable\BCNWallet\node"
   $r = Free; $q = Free; New-Item -ItemType Directory "$T\chain" | Out-Null
   $p = Go "$new\bytecoind.exe" "--data-folder=`"$T\chain`" --bytecoind-bind-address=127.0.0.1:$r --p2p-bind-address=127.0.0.1:$q" @('') 'node'
   $s = $null; for ($i = 0; $i -lt 60 -and -not $p.HasExited; $i++) { Start-Sleep 3; try { $s = Rpc $r 'get_status'; if ($s.top_block_height -gt 2000) { break } } catch {} }
   Check 'new bytecoind synchronises mainnet from zero' ($s.top_block_height -gt 0 -and $s.outgoing_peer_count -gt 0 -and $s.top_known_block_height -gt 3600000) "height $($s.top_block_height), known $($s.top_known_block_height), peers $($s.outgoing_peer_count)"
+  }
 } catch { "ERROR $_"; $_.ScriptStackTrace; $fails += 'exception' }
 finally {
   foreach ($p in $procs) { try { if (-not $p.HasExited) { $p.Kill(); $null = $p.WaitForExit(5000) } } catch {} }

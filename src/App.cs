@@ -11,15 +11,15 @@ using System.Windows.Markup;
 [assembly: AssemblyDescription("Desktop wallet for Bytecoin (BCN): light mode via a remote node or a full node with the blockchain")]
 [assembly: AssemblyCompany("Bytecoin Community")]
 [assembly: AssemblyCopyright("Bytecoin Community, LGPL-3.0")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
-[assembly: AssemblyInformationalVersion("1.3.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyInformationalVersion("1.4.0")]
 
 namespace BcnWallet
 {
     public static class App
     {
-        public const string Version = "1.3.0";
+        public const string Version = "1.4.0";
         public const string SiteUrl = "https://bytecoin.community";
         public const string RepoUrl = "https://github.com/bytecoinBCN-community/bcn-wallet";
         public const string ExplorerUrl = "https://explorer.bytecoin.community";
@@ -41,11 +41,15 @@ namespace BcnWallet
         [STAThread]
         public static int Main(string[] args)
         {
+            // Without this WPF keeps the primary monitor's scale: on a monitor with a smaller one the window opened too large,
+            // with its title bar above the screen (the manifest already says PerMonitorV2)
+            AppContext.SetSwitch("Switch.System.Windows.DoNotScaleForDpiChanges", false);
             bool created;
             ForceUtf8Stdin();
+            Chain.Test = Array.IndexOf(args, "--testnet") >= 0;
             var settings = WalletSettings.Load();
             L.Set(settings.Language);
-            using (var mutex = new Mutex(true, "Local\\BcnWalletGui-v1", out created))
+            using (var mutex = new Mutex(true, "Local\\BcnWalletGui-v1" + (Chain.Test ? "-test" : ""), out created))
             {
                 if (!created)
                 {

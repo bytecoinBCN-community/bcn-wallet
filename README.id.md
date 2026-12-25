@@ -2,7 +2,7 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Español](README.es.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · **Bahasa Indonesia** · [Tiếng Việt](README.vi.md) · [中文](README.zh.md)
 
-Dompet desktop untuk Bytecoin (BCN). Bekerja **dengan atau tanpa mengunduh blockchain**, menyimpan kunci Anda di komputer Anda, memiliki tema gelap dan terang serta antarmuka dalam delapan bahasa. Tersedia sebagai penginstal dan zip portabel.
+Dompet desktop untuk Bytecoin (BCN). Bekerja **dengan atau tanpa mengunduh blockchain**, menyimpan kunci Anda di komputer Anda, memiliki tema gelap dan terang serta antarmuka dalam 20 bahasa. Tersedia sebagai penginstal dan zip portabel.
 
 Ini adalah proyek independen komunitas Bytecoin, tidak berafiliasi dengan para pendiri Bytecoin maupun bcndev.
 
@@ -53,12 +53,17 @@ Mode node penuh membutuhkan *folder data* bytecoind, yaitu folder yang berisi su
 - Halaman komunitas: tautan ke [BCN Miner](https://github.com/bytecoinBCN-community/bcn-miner) dengan «salin alamat saya untuk menambang» sekali klik, pool komunitas, situs, penjelajah, dompet web, Telegram, dan GitHub.
 - Ikon baki dengan notifikasi pembayaran masuk, mulai bersama Windows, sembunyikan jumlah.
 - Halaman **iOS · Android · Web**: pindahkan dompet ke [Amethyst Web Wallet](https://web.bytecoin.community) (peramban atau aplikasi di iPhone/Android) dengan berkas terenkripsi `.amwbackup` (24 kata dan keadaan dompet, dengan kata sandi sendiri), dan pulihkan berkas seperti itu di sini (layar awal → «Dari berkas .amwbackup»).
+- **Pesan**: pesan terenkripsi hingga 4096 byte, dengan atau tanpa jumlah. Hanya penerima yang dapat membaca pesan, dan Anda untuk pesan yang Anda kirim. Satu pesan berbiaya minimal 100 BCN, dibayarkan kepada penambang. Tidak ada yang memverifikasi siapa penulisnya.
+- **BCN tersembunyi** (beta): saldo kedua yang jumlah dan penerimanya tidak terlihat di blockchain. Setor dari saldo utama, kirim ke alamat `hl1…`, tarik ke alamat BCN mana pun. Biaya: setoran sekitar 50 BCN, transfer tersembunyi sekitar 52,5, penarikan sekitar 10,5, lebih banyak bila banyak koin dibelanjakan sekaligus; biaya pastinya ditampilkan sebelum konfirmasi. Jumlah penarikan bersifat publik. Kuncinya berasal dari 24 kata yang sama; dompet lama, Ledger, dan hanya-lihat tidak didukung.
+- **Windows Hello**: buka dompet dan konfirmasi pembayaran dengan wajah, sidik jari, atau PIN Windows.
 
 ![Layar awal](docs/screenshots/start-dark.png)
 
 ## Keamanan
 
-- File dompet dienkripsi oleh walletd dengan kata sandi Anda. Kata sandi dan mnemonik diteruskan ke walletd melalui input standarnya (UTF-8), tidak pernah lewat baris perintah, dan tidak pernah ditulis ke disk oleh antarmuka. Selama dompet terbuka, kata sandinya tetap di memori program agar bisa menyambung ulang setelah Anda mengubah pengaturan node; «Tutup dompet» menghapusnya.
+- File dompet dienkripsi oleh walletd dengan kata sandi Anda. Kata sandi dan mnemonik diteruskan ke walletd melalui input standarnya (UTF-8), tidak pernah lewat baris perintah, dan tidak pernah ditulis ke disk oleh antarmuka, kecuali jika Anda mengaktifkan Windows Hello (lihat di bawah). Selama dompet terbuka, kata sandinya tetap di memori program agar bisa menyambung ulang setelah Anda mengubah pengaturan node; «Tutup dompet» menghapusnya.
+- **Windows Hello** ditawarkan setelah Anda membuka dompet dengan kata sandinya. Jika Anda setuju, kata sandi disimpan terenkripsi di PC ini (AES-256-GCM) dan Windows memberikan kuncinya hanya setelah Anda mengonfirmasi. Siapa pun yang tahu PIN Windows Anda dan dapat memakai akun Windows Anda bisa memperoleh kata sandi dengan cara ini, dan dengannya 24 kata. Kata sandi juga selalu berfungsi; menghapus dompet dari daftar atau mematikan Hello akan menghapus salinan yang tersimpan.
+- **BCN tersembunyi adalah tahap uji coba dengan koin sungguhan.** Federasi 2 dari 3 memegang setoran, semua penanda tangannya dijalankan oleh satu tim, dan belum ada audit independen: simpan hanya jumlah kecil di sana. Node lapisan di `node.bytecoin.community` melihat alamat IP Anda dan transaksi yang sudah jadi, bukan kunci, jumlah, atau koin mana yang milik Anda.
 - walletd hanya mendengarkan di `127.0.0.1`, pada port acak yang kosong, dengan kata sandi HTTP acak baru setiap kali dijalankan.
 - walletd dan bytecoind berjalan di dalam Job Object: jika dompet ditutup atau macet, keduanya ikut berhenti.
 - Antarmuka tidak pernah mengirim kunci Anda ke mana pun. Dalam mode tanpa blockchain, node jarak jauh menerima permintaan yang sama seperti dari dompet Bytecoin mana pun; privasi transaksi (tanda tangan ring, alamat sekali pakai) disediakan oleh Bytecoin sendiri.
@@ -68,7 +73,7 @@ Mode node penuh membutuhkan *folder data* bytecoind, yaitu folder yang berisi su
 
 ## Bahasa
 
-Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Delapan yang pertama sama dengan set [bytecoin.community](https://bytecoin.community); untuk bahasa lainnya, tautan ke situs membuka versi bahasa Inggris. Bahasa Arab, Persia, dan Urdu memakai tata letak kanan ke kiri (alamat, jumlah, dan path tetap kiri ke kanan). Pengaturan → Tampilan → Bahasa, atau tombol di layar awal. «Sistem» mengikuti bahasa antarmuka Windows dan kembali ke bahasa Inggris jika tidak tersedia.
+Українська, English, Español, Português, Türkçe, Bahasa Indonesia, Tiếng Việt, 中文, Deutsch, Français, Italiano, Български, Magyar, 日本語, 한국어, हिन्दी, ไทย, العربية, فارسی, اردو. Delapan yang pertama sama dengan set [bytecoin.community](https://bytecoin.community); untuk bahasa lainnya, tautan ke situs membuka versi bahasa Inggris. Bahasa Arab, Persia, dan Urdu memakai tata letak kanan ke kiri (alamat, jumlah, dan path tetap kiri ke kanan). Pengaturan → Tampilan → Bahasa, atau daftar di layar awal. «Sistem» mengikuti bahasa antarmuka Windows dan kembali ke bahasa Inggris jika tidak tersedia.
 
 Terjemahan ada di `src/lang/<kode>.txt` sebagai baris `kunci = teks` (`{0}` adalah penanda tempat, `\n` jeda baris). Untuk memperbaiki terjemahan tanpa membangun ulang, taruh `<kode>.txt` ke folder `lang` di samping `BCNWallet.exe`. Bahasa Ukraina dan Inggris ditulis manual; bahasa lain diterjemahkan dengan bantuan mesin, dan koreksi dari penutur asli sangat diterima.
 
@@ -96,6 +101,7 @@ Kodenya C# 5 untuk kompiler bawaan .NET Framework (`csc.exe`), WPF dengan antarm
 - `src/Node.cs`: proses daemon, Job Object, unduhan arsip inti dengan pemeriksaan SHA-256.
 - `src/Rpc.cs`: klien JSON-RPC, format dan pembacaan jumlah BCN.
 - `src/MainWindow.cs`, `src/Start.cs`, `src/Pages.cs`, `src/Pages2.cs`: jendela, layar awal, Ringkasan, Kirim, Terima, Riwayat, Buku alamat, Komunitas, Pengaturan.
+- `src/Hidden.cs`, `src/HiddenPage.cs`, `src/Messages.cs`, `src/BcnAddress.cs`, `src/Hello.cs`: BCN tersembunyi, pesan, checksum alamat, Windows Hello. `hlnative.dll` adalah aritmetika kurva untuk lapisan tersembunyi, dibangun dari `tools/hlnative`; dompet memuatnya hanya jika SHA-256-nya sesuai.
 - `src/Qr.cs`: pengode kode QR.
 - `src/Theme.cs`, `src/Styles.xaml`, `src/Ui.cs`: sistem desain dari kanvas *Bytecoin Desktop Suite*, dipakai bersama BCN Miner.
 - `setup/Setup.cs`: penginstal dan pencopot pemasangan.

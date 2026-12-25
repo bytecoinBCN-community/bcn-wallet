@@ -11,6 +11,12 @@ namespace BcnWallet
 {
     public enum OpenKind { Open, Create, Restore, ImportKeys, Legacy, Hardware }
 
+    // send_transaction got no answer: the transaction may or may not have been sent. Sending again could pay twice.
+    public class SendUnknownException : Exception
+    {
+        public SendUnknownException() : base(L.T("s.send_unknown")) { }
+    }
+
     public class OpenRequest
     {
         public OpenKind Kind;
@@ -37,6 +43,16 @@ namespace BcnWallet
         public bool Confirmed;
         public bool Coinbase;
         public bool Locked;
+        public List<MsgItem> Messages = new List<MsgItem>();
+    }
+
+    // An encrypted message in a transaction. Incoming ones are not signed: the text may claim anything.
+    public class MsgItem
+    {
+        public string Hash, Address, Text;  // Address: ours (incoming) or the recipient's (sent)
+        public long Height, Timestamp, Amount;
+        public bool Incoming;
+        public string Key { get { return Hash + "|" + Address + "|" + Text; } }
     }
 
     public class Snapshot
@@ -126,7 +142,7 @@ namespace BcnWallet
         {
             List<string> o;
             bool hd = Info != null && Info.Type != "legacy";
-            int code = Daemon.RunOnce(NodeFiles.Walletd, "--wallet-file=" + Q(File) + " --data-folder=" + Q(WalletSettings.WalletdDataDir) +
+            int code = Daemon.RunOnce(NodeFiles.Walletd, "--wallet-file=" + Q(File) + " --data-folder=" + Q(WalletSettings.WalletdDataDir) + Chain.Arg +
                 (hd ? " --export-mnemonic" : " --export-keys"), new[] { password }, out o, 60000);
             if (code != 0) throw new Exception(ErrorText(code, o));
             for (int i = o.Count - 1; i >= 0; i--)
@@ -147,7 +163,7 @@ namespace BcnWallet
         public void ExportViewOnly(string password, string target)
         {
             List<string> o;
-            int code = Daemon.RunOnce(NodeFiles.Walletd, "--wallet-file=" + Q(File) + " --data-folder=" + Q(WalletSettings.WalletdDataDir) +
+            int code = Daemon.RunOnce(NodeFiles.Walletd, "--wallet-file=" + Q(File) + " --data-folder=" + Q(WalletSettings.WalletdDataDir) + Chain.Arg +
                 " --export-view-only=" + Q(target) + (Info != null && Info.Type == "amethyst" ? " --view-outgoing-addresses" : ""),
                 new[] { password }, out o, 120000);
             if (code != 0) throw new Exception(ErrorText(code, o));
@@ -159,7 +175,7 @@ namespace BcnWallet
             if (oldPw != Password) throw new Exception(L.T("err.207"));
             StopWalletd();
             List<string> o;
-            int code = Daemon.RunOnce(NodeFiles.Walletd, "--wallet-file=" + Q(File) + " --data-folder=" + Q(WalletSettings.WalletdDataDir) + " --set-password",
+            int code = Daemon.RunOnce(NodeFiles.Walletd, "--wallet-file=" + Q(File) + " --data-folder=" + Q(WalletSettings.WalletdDataDir) + Chain.Arg + " --set-password",
                 new[] { oldPw, newPw, newPw }, out o, 120000);
             string err = code == 0 ? null : ErrorText(code, o);
             StartWalletd(new OpenRequest { Kind = OpenKind.Open, File = File, Password = code == 0 ? newPw : oldPw });
@@ -202,10 +218,14 @@ namespace BcnWallet
             var probe = new Rpc("127.0.0.1:8081", null);
             try
             {
-                probe.Call("get_status", null, 3000);
-                nodeRpc = probe; OwnNode = false; NodeAddress = "127.0.0.1:8081";
-                Step(L.T("open.node_found"));
-                return;
+                // another program may hold this port and answer with some JSON of its own: only a real status counts
+                var st = probe.Call("get_status", null, 3000);
+                if (J.Str(st, "top_block_hash").Length == 64)
+                {
+                    nodeRpc = probe; OwnNode = false; NodeAddress = "127.0.0.1:8081";
+                    Step(L.T("open.node_found"));
+                    return;
+                }
             }
             catch { }
             var dataDir = S.EffectiveBlockchainDir;
@@ -245,6 +265,7 @@ namespace BcnWallet
             var args = new StringBuilder();
             args.Append("--wallet-file=").Append(Q(Path.GetFullPath(req.File)));
             args.Append(" --data-folder=").Append(Q(WalletSettings.WalletdDataDir));
+            args.Append(Chain.Arg);
             args.Append(" --walletd-bind-address=127.0.0.1:").Append(port);
             args.Append(" --bytecoind-remote-address=").Append(NodeAddress);
             var stdin = new List<string>();
@@ -346,7 +367,7 @@ namespace BcnWallet
             {
                 var pw = RandomToken(24);
                 List<string> o;
-                int code = Daemon.RunOnce(NodeFiles.Walletd, "--wallet-file=" + Q(Path.Combine(dir, "probe.wallet")) + " --data-folder=" + Q(dir) +
+                int code = Daemon.RunOnce(NodeFiles.Walletd, "--wallet-file=" + Q(Path.Combine(dir, "probe.wallet")) + " --data-folder=" + Q(dir) + Chain.Arg +
                     " --create-wallet --creation-timestamp=now", new[] { mnemonic, mnemonicPassword ?? "", pw, pw }, out o, 60000);
                 if (code != 0) throw new Exception(ErrorText(code, o));
                 const string marker = "first address ";
@@ -357,7 +378,29 @@ namespace BcnWallet
                 }
                 throw new Exception(L.T("err.export"));
             }
-            finally { try { Directory.Delete(dir, true); } catch { } }
+            finally
+            {
+                // the throw-away wallet holds the keys of the phrase (encrypted with the random password): zeros first
+                try
+                {
+                    foreach (var f in Directory.GetFiles(dir, "*.wallet*"))
+                    {
+                        try
+                        {
+                            long n = new FileInfo(f).Length;
+                            var z = new byte[65536];
+                            using (var s = new FileStream(f, FileMode.Open, FileAccess.Write))
+                            {
+                                for (long w = 0; w < n; w += z.Length) s.Write(z, 0, (int)Math.Min(z.Length, n - w));
+                                s.Flush(true);
+                            }
+                        }
+                        catch { }
+                    }
+                }
+                catch { }
+                try { Directory.Delete(dir, true); } catch { }
+            }
         }
 
         // The payload of an .amwbackup file (format version 2). snapshotReason is empty when the wallet state was
@@ -626,13 +669,20 @@ namespace BcnWallet
             {
                 long a = J.Long(t, "amount");
                 bool ours = J.Bool(t, "ours");
+                var text = J.Str(t, "message");
+                if (text.Length > 0)
+                {
+                    var m = new MsgItem { Hash = it.Hash, Address = J.Str(t, "address"), Text = text, Height = it.Confirmed ? it.Height : 0,
+                        Timestamp = it.Timestamp, Amount = Math.Abs(a), Incoming = ours };
+                    if (!it.Messages.Any(x => x.Key == m.Key)) it.Messages.Add(m);
+                }
                 if (ours)
                 {
                     net += a;
-                    if (a > 0 && it.ToOurAddress == null) it.ToOurAddress = J.Str(t, "address");
+                    if ((a > 0 || text.Length > 0) && it.ToOurAddress == null) it.ToOurAddress = J.Str(t, "address");
                     if (J.Bool(t, "locked")) it.Locked = true;
                 }
-                else if (a > 0 && it.Counterparty == null) it.Counterparty = J.Str(t, "address");
+                else if ((a > 0 || text.Length > 0) && it.Counterparty == null) it.Counterparty = J.Str(t, "address");
             }
             it.Net = net;
             if (it.Hash.Length == 0) return null;
@@ -641,13 +691,16 @@ namespace BcnWallet
 
         // ------------------------------------------------------------------ sending, addresses
 
-        public Dictionary<string, object> CreateTx(string address, long amount, string paymentId, long feePerByte, bool subtractFee, int anonymity)
+        public Dictionary<string, object> CreateTx(string address, long amount, string paymentId, long feePerByte, bool subtractFee, int anonymity,
+            string message = null, string extraHex = null)
         {
             var r = rpc;
             if (r == null) throw new Exception(L.T("err.closed"));
             var tr = new Dictionary<string, object> { { "address", address }, { "amount", amount } };
             var tx = new Dictionary<string, object> { { "transfers", new object[] { tr } }, { "anonymity", anonymity } };
             if (!string.IsNullOrEmpty(paymentId)) tx["payment_id"] = paymentId;
+            if (!string.IsNullOrEmpty(message)) tr["message"] = message;
+            if (!string.IsNullOrEmpty(extraHex)) tx["extra"] = extraHex;
             var p = new Dictionary<string, object> {
                 { "transaction", tx }, { "any_spend_address", true }, { "change_address", Info.FirstAddress },
                 { "confirmed_height_or_depth", -6 }, { "subtract_fee_from_amount", subtractFee } };
@@ -655,12 +708,74 @@ namespace BcnWallet
             return r.Call("create_transaction", p, 120000);
         }
 
-        public void SendTx(string binaryTx)
+        // The BCN transaction of a hidden deposit: pays the federation, carries the hidden record in its extra field and
+        // has a fee of at least CarrierFee. walletd takes a fee per byte only, so the rate is searched for.
+        public void BuildCarrier(HlPrepared p, int anonymity)
+        {
+            long amount = checked((long)p.Amount), need = checked((long)p.CarrierFee);
+            Dictionary<string, object> best = null;
+            long bestFee = 0, lo = 100, hi = 0, rate = 100;
+            for (int k = 0; k < 16; k++)
+            {
+                Dictionary<string, object> cur = null;
+                try { cur = CreateTx(p.Federation, amount, null, rate, false, anonymity, null, p.Extra); }
+                catch (RpcException) { if (rate == 100) throw; }     // not enough money at this rate: try a lower one
+                long guess = 0;
+                if (cur != null)
+                {
+                    long fee = J.Long(J.Obj(cur, "transaction"), "fee"), size = J.Str(cur, "binary_transaction").Length / 2;
+                    if (fee >= need && (best == null || fee < bestFee)) { best = cur; bestFee = fee; }
+                    if (best != null && (rate == 100 || bestFee <= need + need / 200)) break;
+                    if (fee >= need) hi = rate; else lo = Math.Max(lo, rate);
+                    guess = need / Math.Max(1, size) + 2;
+                }
+                else hi = rate;
+                if (hi > 0 && hi - lo < 2) break;
+                rate = guess > lo && (hi == 0 || guess < hi) ? guess : hi > 0 ? (lo + hi) / 2 : rate * 2;
+            }
+            if (best == null) throw new RpcException(-301, "carrier fee");
+            if (bestFee > need * 2) throw new HlException("hl.fee_high", (decimal)bestFee);
+            // A core without the "extra" parameter (the official 3.5.1) ignores it silently. Such a transaction would leave
+            // the coins with the federation without a hidden record, so look for the record in the finished transaction.
+            var bin = J.Str(best, "binary_transaction");
+            if (bin.IndexOf(p.RecordHex, StringComparison.OrdinalIgnoreCase) < 0) throw new HlException("hl.need_core");
+            p.BinaryTx = bin;
+            p.TxHash = J.Str(J.Obj(best, "transaction"), "hash");
+            p.RelayFee = (ulong)bestFee;
+            p.Total = p.Amount + p.RelayFee;
+        }
+
+        // hash: the transaction's hash. When walletd does not answer in time the transaction may be on its way all the
+        // same, so walletd is asked for it: known = sent; otherwise SendUnknownException, never "not sent".
+        public void SendTx(string binaryTx, string hash = null)
         {
             var r = rpc;
             if (r == null) throw new Exception(L.T("err.closed"));
-            r.Call("send_transaction", new Dictionary<string, object> { { "binary_transaction", binaryTx } }, 120000);
+            try { r.Call("send_transaction", new Dictionary<string, object> { { "binary_transaction", binaryTx } }, 120000); }
+            catch (Exception ex)
+            {
+                var we = ex as System.Net.WebException;
+                // an answer from walletd (RpcException), or no connection at all: nothing was sent
+                if (!(ex is IOException) && (we == null || we.Status == System.Net.WebExceptionStatus.ConnectFailure)) throw;
+                if (!KnowsTx(r, hash)) throw new SendUnknownException();
+            }
             pollKey = "";
+        }
+
+        static bool KnowsTx(Rpc r, string hash)
+        {
+            if (string.IsNullOrEmpty(hash)) return false;
+            for (int i = 0; i < 3; i++)
+            {
+                try
+                {
+                    var t = r.Call("get_transaction", new Dictionary<string, object> { { "hash", hash } }, 20000);
+                    return J.Str(J.Obj(t, "transaction"), "hash").Trim('0').Length > 0;
+                }
+                catch (RpcException) { return false; }
+                catch (Exception) { Thread.Sleep(2000); }
+            }
+            return false;
         }
 
         // Proof that this wallet sent a transaction to an address (for P2P deals, exchanges, disputes).

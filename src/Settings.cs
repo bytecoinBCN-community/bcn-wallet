@@ -14,6 +14,19 @@ namespace BcnWallet
         public string PaymentId { get; set; }
     }
 
+    // The network this copy of the program works on. BCNWallet.exe --testnet uses test coins, an own data folder
+    // (testnet\ inside the usual one) and the community's public test node; it can run next to the normal wallet.
+    public static class Chain
+    {
+        public static bool Test;
+        public const string TestNode = "https://p2p-test.bytecoin.community:443";
+        public const string TestFaucet = "https://p2p-test.bytecoin.community";
+        public static string Arg { get { return Test ? " --net=test" : ""; } }
+        public static string Name { get { return Test ? "test" : "main"; } }
+        // the hidden-amounts layer: its node and relay
+        public static string LayerApi { get { return "https://node.bytecoin.community/hl/" + Name + "/api"; } }
+    }
+
     public class WalletSettings
     {
         public string NodeMode { get; set; }        // "remote" (no blockchain download) | "local" (own bytecoind, full blockchain)
@@ -32,6 +45,12 @@ namespace BcnWallet
         public bool HideBalance { get; set; }
         public bool AllowP2P { get; set; }         // BCN P2P may use the open wallet's walletd (P2PLink); off by default
         public List<Contact> Contacts { get; set; }
+        public Dictionary<string, long> MessagesSeen { get; set; }  // per wallet (hash of its address): time of the newest message read
+        public bool MessageReply { get; set; }      // add our address to outgoing messages
+
+        public Dictionary<string, string> HelloWallets { get; set; }    // wallet file -> its password, encrypted with a Windows Hello key (Hello.cs)
+        public bool HelloSend { get; set; }        // ask before payments too (for wallets in HelloWallets)
+        public List<string> HelloDeclined { get; set; }     // wallet files that stay with the password: Hello is not offered for them
 
         // The public node of the Bytecoin community (see bytecoin.community): HTTPS, CORS, no logs of wallet data.
         public const string CommunityNode = "https://node.bytecoin.community:443";
@@ -51,6 +70,7 @@ namespace BcnWallet
             FeeLevel = 1;
             Anonymity = 6;
             Contacts = new List<Contact>();
+            HelloSend = true;
         }
 
         // Portable mode: a "data" folder next to BCNWallet.exe holds settings, wallet files, the walletd cache
@@ -65,6 +85,7 @@ namespace BcnWallet
                     var local = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
                     dir = Directory.Exists(local) && Writable(local) ? local
                         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "BCN Wallet");
+                    if (Chain.Test) dir = Path.Combine(dir, "testnet");
                 }
                 return dir;
             }
@@ -136,11 +157,16 @@ namespace BcnWallet
             if (FeeLevel < 0 || FeeLevel > 2) FeeLevel = 1;
             if (Anonymity < 0 || Anonymity > 50) Anonymity = 6;
             if (Contacts == null) Contacts = new List<Contact>();
+            if (MessagesSeen == null) MessagesSeen = new Dictionary<string, long>();
+            if (HelloWallets == null) HelloWallets = new Dictionary<string, string>();
+            if (HelloDeclined == null) HelloDeclined = new List<string>();
+            if (Chain.Test) { NodeMode = "remote"; NodeChoice = Chain.TestNode; }
             Contacts.RemoveAll(c => c == null || string.IsNullOrWhiteSpace(c.Address));
         }
 
         public List<string> AllNodes()
         {
+            if (Chain.Test) return new List<string> { Chain.TestNode };
             var l = Nodes.Known.Select(k => k.Url).ToList();
             foreach (var c in CustomNodes) if (!l.Contains(c, StringComparer.OrdinalIgnoreCase)) l.Add(c);
             return l;

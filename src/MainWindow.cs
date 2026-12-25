@@ -25,8 +25,11 @@ namespace BcnWallet
     {
         readonly WalletSettings S;
         readonly WalletService W;
-        bool exiting, trayHintShown, busy;
+        bool exiting, trayHintShown;
+        int busyCount;          // background jobs started by Run and not finished yet (UI thread only)
+        bool busy { get { return busyCount > 0; } }
         int currentPage;
+        const int PgOverview = 0, PgSend = 1, PgReceive = 2, PgHistory = 3, PgMessages = 4, PgHidden = 5, PgContacts = 6, PgCommunity = 7, PgP2P = 8, PgMobile = 9, PgSettings = 10;
         Snapshot snap;
         readonly HashSet<string> knownTx = new HashSet<string>();
         bool knownTxLoaded;
@@ -48,12 +51,14 @@ namespace BcnWallet
         {
             S = settings;
             W = new WalletService(S);
-            Title = "BCN Wallet";
+            Title = Chain.Test ? "BCN Wallet · TESTNET" : "BCN Wallet";
             var wa = SystemParameters.WorkArea;
             MinWidth = Math.Min(980, wa.Width); MinHeight = Math.Min(640, wa.Height);
             Width = Math.Max(MinWidth, Math.Min(1280, wa.Width * 0.94));
             Height = Math.Max(MinHeight, Math.Min(800, wa.Height * 0.94));
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            // not CenterScreen: that opens on the monitor with the mouse in the primary one's pixel size, too large for it
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = wa.Left + (wa.Width - Width) / 2; Top = wa.Top + (wa.Height - Height) / 2;
             FontFamily = new FontFamily(L.Font);
             FlowDirection = L.Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             FontSize = 13;
@@ -140,7 +145,7 @@ namespace BcnWallet
 
             var title = new Grid();
             title.SetResourceReference(Panel.BackgroundProperty, "Title");
-            var brand = U.H(8, U.Logo(16, true), U.T("BCN Wallet", 12, "Muted", true));
+            var brand = U.H(8, U.Logo(16, true), U.T(Chain.Test ? "BCN Wallet · TESTNET" : "BCN Wallet", 12, Chain.Test ? "Warn" : "Muted", true));
             ((TextBlock)brand.Children[1]).VerticalAlignment = VerticalAlignment.Center;
             brand.Margin = new Thickness(14, 0, 0, 0);
             brand.VerticalAlignment = VerticalAlignment.Center;
@@ -173,7 +178,7 @@ namespace BcnWallet
             modalCard.SetResourceReference(Border.BackgroundProperty, "Card");
             modalCard.SetResourceReference(Border.BorderBrushProperty, "Line");
             modalCard.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 30, ShadowDepth = 6, Opacity = 0.35 };
-            overlay.Children.Add(modalCard);
+            overlay.Children.Add(U.Scroll(modalCard));     // a tall dialog can be scrolled in a small window
             root.Children.Add(overlay);
 
             rootBorder = new Border { BorderThickness = new Thickness(1), Child = root };
@@ -191,7 +196,7 @@ namespace BcnWallet
             var host = new Grid();
             Grid.SetColumn(host, 1);
             p2pSwitches.Clear();
-            pages = new FrameworkElement[] { BuildOverview(), BuildSend(), BuildReceive(), BuildHistory(), BuildContacts(), BuildCommunity(), BuildP2P(), BuildMobile(), BuildSettings() };
+            pages = new FrameworkElement[] { BuildOverview(), BuildSend(), BuildReceive(), BuildHistory(), BuildMessages(), BuildHidden(), BuildContacts(), BuildCommunity(), BuildP2P(), BuildMobile(), BuildSettings() };
             foreach (var p in pages) { p.Visibility = Visibility.Collapsed; host.Children.Add(p); }
             pages[0].Visibility = Visibility.Visible;
             currentPage = 0;
@@ -202,7 +207,7 @@ namespace BcnWallet
 
         UIElement BuildNav()
         {
-            var nav = new DockPanel { LastChildFill = false };
+            var nav = new DockPanel();
             var border = new Border { BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(12, 20, 12, 16), Child = nav };
             border.SetResourceReference(Border.BackgroundProperty, "Nav");
             border.SetResourceReference(Border.BorderBrushProperty, "Line");
@@ -216,9 +221,10 @@ namespace BcnWallet
             brand.Margin = new Thickness(10, 0, 10, 20);
             top.Children.Add(brand);
 
-            string[] labels = { L.T("nav.overview"), L.T("nav.send"), L.T("nav.receive"), L.T("nav.history"), L.T("nav.contacts"), L.T("nav.community"), L.T("nav.p2p"), L.T("nav.mobile"), L.T("nav.settings") };
-            string[] icons = { U.IcHome, U.IcSend, U.IcReceive, U.IcHistory, U.IcBook, U.IcPeople, U.IcSwap, U.IcPhone, U.IcSettings };
+            string[] labels = { L.T("nav.overview"), L.T("nav.send"), L.T("nav.receive"), L.T("nav.history"), L.T("msg.label"), L.T("hl.title"), L.T("nav.contacts"), L.T("nav.community"), L.T("nav.p2p"), L.T("nav.mobile"), L.T("nav.settings") };
+            string[] icons = { U.IcHome, U.IcSend, U.IcReceive, U.IcHistory, U.IcChat, U.IcShield, U.IcBook, U.IcPeople, U.IcSwap, U.IcPhone, U.IcSettings };
             navs = new RadioButton[labels.Length];
+            var items = new StackPanel();   // scrolls when the window is low
             for (int i = 0; i < labels.Length; i++)
             {
                 int idx = i;
@@ -227,9 +233,9 @@ namespace BcnWallet
                 AutomationProperties.SetName(r, labels[i]);
                 r.Checked += (a, b) => ShowPage(idx);
                 navs[i] = r;
-                top.Children.Add(r);
+                items.Children.Add(r);
+                if (i == PgMessages) navMsgText = tb;
             }
-            nav.Children.Add(top);
 
             var status = new StackPanel();
             var line = new Border { BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(10, 14, 10, 0), Child = status };
@@ -248,7 +254,9 @@ namespace BcnWallet
             lockBtn.HorizontalAlignment = HorizontalAlignment.Left;
             lockBtn.ToolTip = L.T("nav.lock_hint");
             status.Children.Add(lockBtn);
+            nav.Children.Add(top);
             nav.Children.Add(line);
+            nav.Children.Add(U.Scroll(items));
             return border;
         }
 
@@ -266,11 +274,13 @@ namespace BcnWallet
             if (pages == null) return;
             currentPage = idx;
             for (int i = 0; i < pages.Length; i++) pages[i].Visibility = i == idx ? Visibility.Visible : Visibility.Collapsed;
-            if (idx == 2) RefreshAddresses();
-            if (idx == 3) ReloadHistory();
-            if (idx == 4) RebuildContacts();
-            if (idx == 6) RefreshP2P();
-            if (idx == 8) RefreshSettings();
+            if (idx == PgReceive) RefreshAddresses();
+            if (idx == PgHistory) ReloadHistory();
+            if (idx == PgMessages) { RenderMessages(); MarkMessagesRead(); if (msgNext < 0) LoadMessages(false); }
+            if (idx == PgHidden) SyncHidden();
+            if (idx == PgContacts) RebuildContacts();
+            if (idx == PgP2P) RefreshP2P();
+            if (idx == PgSettings) RefreshSettings();
         }
 
         void Go(int idx) { if (navs != null) navs[idx].IsChecked = true; }
@@ -357,7 +367,10 @@ namespace BcnWallet
             ShowModal(sp);
         }
 
-        void AskPassword(string title, string text, Action<string> ok)
+        // helloFile: a wallet file that may be opened with Windows Hello, if that is turned on for it. Then Windows asks
+        // at once, and this dialog behind it takes the password instead.
+        bool passwordFromHello;     // where the password given to the last ok() came from
+        void AskPassword(string title, string text, Action<string> ok, string helloFile = null)
         {
             WrapPanel bp;
             var sp = Dialog(title, text, out bp);
@@ -366,12 +379,107 @@ namespace BcnWallet
             lab.Margin = new Thickness(0, 16, 0, 0);
             sp.Children.Add(lab);
             var no = U.Btn(L.T("b.cancel"), "Secondary", (a, b) => CloseModal());
-            var y = U.Btn(L.T("b.continue"), "Primary", (a, b) => { var p = pb.Password; pb.Clear(); CloseModal(); ok(p); });
+            var y = U.Btn(L.T("b.continue"), "Primary", (a, b) => { var p = pb.Password; pb.Clear(); CloseModal(); passwordFromHello = false; ok(p); });
             y.IsDefault = true;
             no.Margin = new Thickness(0, 0, 10, 0);
+            Action hello = helloFile == null || !HelloOn(helloFile) ? null : HelloButton(sp, bp, helloFile, ok);
             bp.Children.Add(no); bp.Children.Add(y);
             sp.Children.Add(bp);
             ShowModal(sp);
+            if (hello != null) hello();
+        }
+
+        // ---------------------------------------------------------------- Windows Hello (Hello.cs)
+
+        bool HelloOn(string file) { return file != null && S.HelloWallets.ContainsKey(Hello.Id(file)); }
+
+        void HelloOff(string file)
+        {
+            if (S.HelloWallets.Remove(Hello.Id(file))) S.Save();
+            SyncHelloSwitches();
+        }
+
+        // The user does not want Hello for this wallet: do not offer it again.
+        void HelloDecline(string file)
+        {
+            if (!S.HelloDeclined.Contains(Hello.Id(file))) S.HelloDeclined.Add(Hello.Id(file));
+            S.Save();
+        }
+
+        // Hello is the default: after a wallet was opened with its password, one click (and the Windows prompt) turns it on.
+        void OfferHello(string file, string password)
+        {
+            if (file == null || HelloOn(file) || S.HelloDeclined.Contains(Hello.Id(file))) return;
+            bool ok = false;
+            Run(() => ok = Hello.Available(), () =>
+            {
+                if (!ok || !W.IsOpen || W.File != file || HelloOn(file) || overlay.Visibility == Visibility.Visible) return;
+                WrapPanel bp;
+                var sp = Dialog("Windows Hello", L.T("hello.offer"), out bp);
+                sp.Children.Add(Para(L.T("hello.unlock_hint"), "Muted", 12, 12));
+                var no = U.Btn(L.T("hello.no"), "Secondary", (a, b) => { CloseModal(); HelloDecline(file); });
+                var yes = U.Btn(L.T("hello.yes"), "Primary", (a, b) => HelloTurnOn(file, password), U.IcShield);
+                yes.IsDefault = true;
+                no.Margin = new Thickness(0, 0, 10, 0);
+                bp.Children.Add(no); bp.Children.Add(yes);
+                sp.Children.Add(bp);
+                ShowModal(sp);
+            }, ex => { });
+        }
+
+        void HelloTurnOn(string file, string pw)
+        {
+            ShowProgress("Windows Hello", L.T("hello.wait"));
+            string blob = null;
+            Run(() => blob = Hello.Protect(file, pw), () =>
+            {
+                CloseModal();
+                if (blob == null || W.File != file || W.Password != pw) return;
+                S.HelloWallets[Hello.Id(file)] = blob;
+                S.HelloDeclined.Remove(Hello.Id(file));
+                S.Save();
+                SyncHelloSwitches();
+            }, ex => { CloseModal(); Error(L.T("hello.failed")); });
+        }
+
+        // Adds the "Windows Hello" button to a password dialog; the returned action asks Windows.
+        Action HelloButton(StackPanel dialog, WrapPanel buttons, string file, Action<string> ok)
+        {
+            var note = U.T("", 12, "Muted"); note.Margin = new Thickness(0, 10, 0, 0);
+            dialog.Children.Add(note);
+            Button btn = null;
+            Action ask = () =>
+            {
+                string blob;
+                if (!S.HelloWallets.TryGetValue(Hello.Id(file), out blob)) return;
+                btn.IsEnabled = false;
+                note.Text = L.T("hello.wait");
+                string pw = null;
+                Run(() => pw = Hello.Unprotect(file, blob), () =>
+                {
+                    btn.IsEnabled = true; note.Text = "";
+                    if (pw == null || modalCard.Child != dialog) return;    // declined, or this dialog is gone
+                    CloseModal();
+                    passwordFromHello = true;
+                    ok(pw);
+                }, ex =>
+                {
+                    btn.IsEnabled = true;
+                    if (ex is HelloLostException) { HelloOff(file); btn.Visibility = Visibility.Collapsed; }
+                    note.Text = ex is HelloLostException ? ex.Message : L.T("hello.failed");
+                });
+            };
+            btn = U.Btn("Windows Hello", "Secondary", (a, b) => ask(), U.IcShield);
+            btn.Margin = new Thickness(0, 0, 10, 0);
+            buttons.Children.Add(btn);
+            return ask;
+        }
+
+        // Before a payment: ask, if the user wants that for this wallet.
+        void ConfirmPayment(Action send, string title = null)
+        {
+            if (!S.HelloSend || !HelloOn(W.File)) { send(); return; }
+            AskPassword(title ?? L.T("s.confirm"), L.T("hello.send_ask"), pw => { if (pw != W.Password) { Error(L.T("err.207")); return; } send(); }, W.File);
         }
 
         // Spinner-less progress dialog (text updates); no cancel.
@@ -395,14 +503,14 @@ namespace BcnWallet
         // Runs work on a thread pool thread, then done/fail on the UI thread.
         void Run(Action work, Action done, Action<Exception> fail)
         {
-            busy = true;
+            busyCount++;
             ThreadPool.QueueUserWorkItem(_ =>
             {
                 Exception err = null;
                 try { work(); } catch (Exception ex) { err = ex; }
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
-                    busy = false;
+                    busyCount--;
                     if (err == null) { if (done != null) done(); }
                     else if (fail != null) fail(err);
                 }));
@@ -457,7 +565,23 @@ namespace BcnWallet
         // Secrets may be copied whole, but the clipboard is wiped after 60 s if it still holds them.
         void CopySecret(string secret)
         {
-            Copy(secret);
+            // marked so that Windows keeps it out of the clipboard history (Win+V) and of the cloud clipboard
+            bool done = false;
+            for (int i = 0; i < 5 && !done; i++)
+            {
+                try
+                {
+                    var d = new DataObject();
+                    d.SetData(DataFormats.UnicodeText, secret);
+                    d.SetData("ExcludeClipboardContentFromMonitorProcessing", new MemoryStream(new byte[] { 1, 0, 0, 0 }));
+                    d.SetData("CanIncludeInClipboardHistory", new MemoryStream(new byte[4]));
+                    d.SetData("CanUploadToCloudClipboard", new MemoryStream(new byte[4]));
+                    Clipboard.SetDataObject(d, true);
+                    done = true;
+                }
+                catch { Thread.Sleep(60); }
+            }
+            if (!done) Copy(secret);
             Toast(L.T("toast.secret_copied"));
             var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
             t.Tick += (a, b) =>
@@ -485,6 +609,8 @@ namespace BcnWallet
             UpdateOverview(s);
             UpdateSendBalance(s);
             NotifyIncoming(s);
+            OnMessages(s);
+            OnHiddenSnapshot();
             CheckFailover(s);
         }
 
@@ -549,7 +675,9 @@ namespace BcnWallet
             foreach (var t in fresh) knownTx.Add(t.Hash);
             if (!knownTxLoaded) { knownTxLoaded = s.Synced; return; }
             foreach (var t in fresh)
-                if (t.Net > 0 && tray != null)
+                if (t.Messages.Any(m => m.Incoming) && tray != null)
+                    tray.ShowBalloonTip(5000, "BCN Wallet", L.T("msg.notify") + (t.Net > 0 ? " · " + Amount.Format(t.Net, true) + " BCN" : ""), System.Windows.Forms.ToolTipIcon.Info);
+                else if (t.Net > 0 && tray != null)
                     tray.ShowBalloonTip(5000, "BCN Wallet", L.F("t.received", Amount.Format(t.Net)), System.Windows.Forms.ToolTipIcon.Info);
         }
 
@@ -559,6 +687,7 @@ namespace BcnWallet
             var file = W.File; var pw = W.Password;
             W.Close(false);
             snap = null;
+            DropHidden(); ResetMessages();
             ShowStart();
             Error(L.T("err.walletd_stopped") + "\n\n" + msg);
         }
@@ -568,6 +697,7 @@ namespace BcnWallet
         void LockWallet(Action then)
         {
             if (busy) return;
+            DropHidden(); ResetMessages();
             ShowProgress(L.T("p.locking"), L.T("p.locking_text"));
             Run(() => W.Close(false), () => { snap = null; knownTx.Clear(); knownTxLoaded = false; CloseModal(); ShowStart(); if (then != null) then(); },
                 ex => { CloseModal(); ShowStart(); if (then != null) then(); });
@@ -591,12 +721,15 @@ namespace BcnWallet
                 CloseModal();
                 int page = currentPage;
                 ShowShell();
-                Go(toSettings ? 6 : page);
+                Go(toSettings ? PgSettings : page);
                 if (!toSettings) Toast(L.F("nodes.switched", NodeLabel()));
             }, ex =>
             {
                 W.Progress -= OnProgress;
                 CloseModal();
+                // the wallet is closed now: nothing of it stays, the hidden keys included
+                snap = null; knownTx.Clear(); knownTxLoaded = false;
+                DropHidden(); ResetMessages();
                 ShowStart();
                 Error(Msg(ex));
             });
@@ -670,8 +803,8 @@ namespace BcnWallet
                 return;
             }
             e.Cancel = true;
+            if (busy && overlay.Visibility == Visibility.Visible && !modalCanCancel) { exiting = false; return; } // an operation is running; let it finish
             exiting = true;
-            if (busy && overlay.Visibility == Visibility.Visible && !modalCanCancel) return; // an operation is running; let it finish
             bool node = W.OwnNode;
             ShowProgress(L.T("p.exit"), node ? L.T("p.exit_node") : L.T("p.exit_text"));
             S.Save();
